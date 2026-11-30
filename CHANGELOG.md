@@ -1,5 +1,11 @@
 # @amos.com/node
 
+## 0.1.100
+
+### Patch Changes
+
+- Handle updated openapi spec
+
 ## 0.1.99
 
 ### Patch Changes

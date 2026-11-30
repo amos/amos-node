@@ -3448,7 +3448,7 @@ export interface components {
             /** Format: date-time */
             start_at?: string | null;
             /** @enum {string} */
-            state?: "active" | "paused" | "past_due" | "cancelled";
+            state?: "active" | "pending_cancellation" | "paused" | "past_due" | "cancelled";
             cycles_completed?: number;
             skip_billing_periods_remaining?: number;
             skipped_billing_periods_count?: number;
@@ -3685,7 +3685,7 @@ export interface components {
         PaymentIntentRecordIdQuery: string;
         ProcessorReferenceQuery: string;
         OriginalTransactionIdQuery: string;
-        SubscriptionStateQuery: string;
+        SubscriptionStateQuery: "active" | "pending_cancellation" | "paused" | "past_due" | "cancelled";
         ExternalReferenceQuery: string;
         PaymentSnapshotStateQuery: string;
         WebhookEndpointIdQuery: string;
@@ -8231,4 +8231,5 @@ export const processorTransactionPayment_transaction_typeValues: ReadonlyArray<F
 export const processorTransactionTransaction_typeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ProcessorTransaction"]["transaction_type"]> = ["authorization", "authorization_reversal", "capture", "credit", "echeck_credit", "echeck_sale", "echeck_void", "sale", "void"];
 export const refundAllowed_reverse_actionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Refund"]["allowed_reverse_action"]> = ["void"];
 export const setupIntentStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SetupIntent"]["state"]> = ["requires_payment_method", "requires_confirmation", "verifying", "requires_review", "succeeded", "failed", "cancelled", "errored"];
-export const subscriptionStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Subscription"]["state"]> = ["active", "paused", "past_due", "cancelled"];
+export const subscriptionStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Subscription"]["state"]> = ["active", "pending_cancellation", "paused", "past_due", "cancelled"];
+export const componentsParametersSubscriptionStateQueryValues: ReadonlyArray<FlattenedDeepRequired<components>["parameters"]["SubscriptionStateQuery"]> = ["active", "pending_cancellation", "paused", "past_due", "cancelled"];
