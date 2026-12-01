@@ -1088,7 +1088,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{id}": {
+    "/embed/legal_entity_application": {
         parameters: {
             query?: never;
             header?: never;
@@ -1109,7 +1109,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/principals": {
+    "/embed/legal_entity_application_principals": {
         parameters: {
             query?: never;
             header?: never;
@@ -1127,7 +1127,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/principals/{id}": {
+    "/embed/legal_entity_application_principals/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1141,7 +1141,7 @@ export interface paths {
         get: operations["GetEmbedLegalEntityApplicationPrincipal"];
         /**
          * Update a principal for the embedded application
-         * @description Accepts a principal token for its own principal; any other principal responds 403. A principal token can't change `email` (422), since the email is what the invitation verified. Changing the email with an application token resets `email_verified_at` and revokes the principal's invitation.
+         * @description Accepts a principal token for its own principal; any other principal responds 403. A principal token can't change `email` (422), since the email is what the invitation verified. Changing the email with an application token resets `email_verified_at` and revokes the principal's invitation. Changing `contact_phone` resets `phone_verified_at`.
          */
         put: operations["UpdateEmbedLegalEntityApplicationPrincipal"];
         post?: never;
@@ -1155,7 +1155,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/principals/{principal_id}/email_verification": {
+    "/embed/legal_entity_application_principals/{id}/email_verification": {
         parameters: {
             query?: never;
             header?: never;
@@ -1175,7 +1175,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/principals/{principal_id}/email_verification/confirm": {
+    "/embed/legal_entity_application_principals/{id}/email_verification/confirm": {
         parameters: {
             query?: never;
             header?: never;
@@ -1195,7 +1195,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/principals/{principal_id}/identity_verification/link_token": {
+    "/embed/legal_entity_application_principals/{id}/phone_verification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Text a verification code to a principal
+         * @description Texts a code to the principal's `contact_phone` through Twilio Verify; confirm it with the confirm route. Twilio expires the code after 10 minutes. Another code can't be sent for 60 seconds. Sends are limited to 5 a day per principal and 20 an hour per application. An invited principal's token can verify only that principal's phone. Responds 422 when the phone is missing, invalid, or already verified, the code could not be sent, or the application is no longer pending or needs information.
+         */
+        post: operations["SendEmbedLegalEntityApplicationPrincipalPhoneVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/embed/legal_entity_application_principals/{id}/phone_verification/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm a principal's phone with the texted code
+         * @description Sets `phone_verified_at` when Twilio accepts the code. Responds 422 when the code is wrong or expired, no code was sent, the phone is already verified, 5 wrong codes have been entered (request a new code to try again), or the application is no longer pending or needs information.
+         */
+        post: operations["ConfirmEmbedLegalEntityApplicationPrincipalPhoneVerification"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/embed/legal_entity_application_principals/{id}/identity_verification/link_token": {
         parameters: {
             query?: never;
             header?: never;
@@ -1215,7 +1255,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/principals/{principal_id}/identity_verification": {
+    "/embed/legal_entity_application_principals/{id}/identity_verification": {
         parameters: {
             query?: never;
             header?: never;
@@ -1235,7 +1275,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/principals/{principal_id}/invitation": {
+    "/embed/legal_entity_application_principals/{id}/invitation": {
         parameters: {
             query?: never;
             header?: never;
@@ -1275,7 +1315,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/documents": {
+    "/embed/legal_entity_application_documents": {
         parameters: {
             query?: never;
             header?: never;
@@ -1296,7 +1336,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/application_survey": {
+    "/embed/application_survey": {
         parameters: {
             query?: never;
             header?: never;
@@ -1315,7 +1355,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/merchant_applications": {
+    "/embed/merchant_applications": {
         parameters: {
             query?: never;
             header?: never;
@@ -1336,7 +1376,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/merchant_applications/{id}": {
+    "/embed/merchant_applications/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1354,7 +1394,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/file_uploads": {
+    "/embed/file_uploads": {
         parameters: {
             query?: never;
             header?: never;
@@ -1374,7 +1414,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/file_uploads/{id}": {
+    "/embed/file_uploads/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1391,7 +1431,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/embed/legal_entity_applications/{legal_entity_application_id}/file_uploads/{id}/complete": {
+    "/embed/file_uploads/{id}/complete": {
         parameters: {
             query?: never;
             header?: never;
@@ -2176,6 +2216,10 @@ export interface components {
                     /** Format: date-time */
                     verified_at?: string | null;
                 };
+                phone?: {
+                    /** Format: date-time */
+                    verified_at?: string | null;
+                };
                 identity?: {
                     /** Format: date-time */
                     verified_at?: string | null;
@@ -2207,6 +2251,16 @@ export interface components {
             email_manually_verified_at?: string | null;
             /**
              * Format: date-time
+             * @description When the principal's `contact_phone` was confirmed, by entering a code texted to it or an admin marking it verified. Reset to null when `contact_phone` changes.
+             */
+            phone_verified_at?: string | null;
+            /**
+             * Format: date-time
+             * @description When an admin marked the principal's phone verified after a check done outside the texted code. Null when the principal confirmed it themselves, or it is not verified. Changing `contact_phone` clears it.
+             */
+            phone_manually_verified_at?: string | null;
+            /**
+             * Format: date-time
              * @description When the principal's open invitation was sent. Null when there is none.
              */
             invitation_sent_at?: string | null;
@@ -2230,7 +2284,7 @@ export interface components {
              * @description When an admin marked the principal's identity verified after a check done outside Plaid. Null otherwise.
              */
             identity_manually_verified_at?: string | null;
-            /** @description True when Plaid identity verification is `success` or `pending_review`, or an admin verified the identity. Email is tracked separately in `email_verified_at`. */
+            /** @description True when Plaid identity verification is `success` or `pending_review`, or an admin verified the identity. Email and phone are tracked separately in `email_verified_at` and `phone_verified_at`. */
             identity_verified?: boolean;
             /** Format: date-time */
             created_at?: string;
@@ -2248,6 +2302,10 @@ export interface components {
         };
         ConfirmLegalEntityApplicationPrincipalEmailVerificationRequest: {
             /** @description The six-digit code emailed to the principal. */
+            code: string;
+        };
+        ConfirmLegalEntityApplicationPrincipalPhoneVerificationRequest: {
+            /** @description The code texted to the principal's phone. */
             code: string;
         };
         AcceptLegalEntityApplicationPrincipalInvitationRequest: {
@@ -6382,9 +6440,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -6413,9 +6469,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -6462,9 +6516,7 @@ export interface operations {
                 per_page?: components["parameters"]["PerPageQuery"];
             };
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -6496,9 +6548,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -6541,7 +6591,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
                 id: string;
             };
             cookie?: never;
@@ -6582,7 +6631,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
                 id: string;
             };
             cookie?: never;
@@ -6636,7 +6684,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
                 id: string;
             };
             cookie?: never;
@@ -6684,8 +6731,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
-                principal_id: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -6743,8 +6789,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
-                principal_id: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -6792,13 +6837,123 @@ export interface operations {
             };
         };
     };
+    SendEmbedLegalEntityApplicationPrincipalPhoneVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Verification code sent */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntityApplicationPrincipal"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Principal not found on this application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Verification code could not be sent */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many verification codes sent */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    ConfirmEmbedLegalEntityApplicationPrincipalPhoneVerification: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmLegalEntityApplicationPrincipalPhoneVerificationRequest"];
+            };
+        };
+        responses: {
+            /** @description Phone verified */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntityApplicationPrincipal"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Principal not found on this application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Phone could not be verified */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     CreateEmbedLegalEntityApplicationPrincipalIdentityVerificationLinkToken: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
-                principal_id: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -6865,8 +7020,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
-                principal_id: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -6937,8 +7091,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
-                principal_id: string;
+                id: string;
             };
             cookie?: never;
         };
@@ -7051,9 +7204,7 @@ export interface operations {
                 per_page?: components["parameters"]["PerPageQuery"];
             };
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -7085,9 +7236,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -7136,9 +7285,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -7165,9 +7312,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -7200,9 +7345,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -7240,9 +7383,7 @@ export interface operations {
                 per_page?: components["parameters"]["PerPageQuery"];
             };
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -7274,9 +7415,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -7319,7 +7458,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
                 id: string;
             };
             cookie?: never;
@@ -7351,7 +7489,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
                 id: string;
             };
             cookie?: never;
@@ -7395,9 +7532,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                legal_entity_application_id: string;
-            };
+            path?: never;
             cookie?: never;
         };
         requestBody: {
@@ -7440,7 +7575,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
                 id: string;
             };
             cookie?: never;
@@ -7472,7 +7606,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                legal_entity_application_id: string;
                 id: string;
             };
             cookie?: never;
