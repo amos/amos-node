@@ -1976,6 +1976,8 @@ export interface components {
             account_id?: string;
             adjustment_reason?: string;
             amount?: number;
+            /** Format: uuid */
+            billing_agreement_version_id?: string;
             currency?: string;
             /** Format: uuid */
             customer_id?: string;
@@ -3007,7 +3009,7 @@ export interface components {
             statement_descriptor?: string;
             /** Format: uuid */
             subscription_id?: string | null;
-            /** @description Present after a bitcoin confirm. The payment intent amount stays in USD cents. uri is the BIP21 and BOLT11 payload for the payer QR code. */
+            /** @description Present after a bitcoin confirm. The payment intent amount stays in USD cents. Read uri on each poll and use it as the payer QR code. */
             bitcoin_checkout?: components["schemas"]["BitcoinCheckout"];
             /** @description Present on an embed bitcoin confirm. A read-only JWT the iframe sends as `Authorization: Embed <token>` to GET this payment intent until bitcoin_checkout.expires_at. It cannot confirm a payment. Omitted on every other response. */
             status_token?: string | null;
@@ -3020,7 +3022,7 @@ export interface components {
         BitcoinCheckout: {
             /** @description OpenNode charge id. */
             charge_id: string;
-            /** @description BIP21 URI containing the on-chain address, bitcoin amount, and BOLT11 invoice. Use this value as the checkout QR code. */
+            /** @description BIP21 URI for the payer QR code. It contains the on-chain address and bitcoin amount, and a BOLT11 invoice while that invoice is still payable. After the invoice expires, lightning is omitted and the on-chain payment remains valid until expires_at. */
             uri: string;
             /** Format: date-time */
             expires_at: string;
@@ -3357,6 +3359,8 @@ export interface components {
             account_id?: string;
             adjustment_reason?: string;
             amount?: number;
+            /** Format: uuid */
+            billing_agreement_version_id?: string;
             currency?: string;
             /** Format: uuid */
             customer_id?: string;
@@ -3603,6 +3607,8 @@ export interface components {
             account_id?: string;
             adjustment_reason?: string;
             amount?: number;
+            /** Format: uuid */
+            billing_agreement_version_id?: string;
             currency?: string;
             /** Format: uuid */
             customer_id?: string;
