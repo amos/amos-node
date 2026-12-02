@@ -349,7 +349,7 @@ export interface paths {
          * Approve a legal entity application
          * @description Approves a submitted application and creates the legal entity,
          *     merchants, accounts, and principals. This legacy route does not require
-         *     verified principal emails.
+         *     principals to have verified their email, phone, or identity.
          */
         post: operations["ApproveLegalEntityApplication"];
         delete?: never;
@@ -1102,7 +1102,7 @@ export interface paths {
         get: operations["GetEmbedLegalEntityApplication"];
         /**
          * Update a pending or needs-information legal entity application
-         * @description Saves the application. When its requirements and principals are ready and at least one principal has verified their email and identity, the application moves to submitted. Otherwise it stays where it is.
+         * @description Saves the application. When its requirements and principals are ready and at least one principal has verified their email, phone, and identity, the application moves to submitted. Otherwise it stays where it is.
          */
         put: operations["UpdateEmbedLegalEntityApplication"];
         post?: never;
@@ -2251,7 +2251,7 @@ export interface components {
             title?: string;
             /**
              * Format: date-time
-             * @description When the principal's email was confirmed, by entering an emailed code, accepting an invitation, or an admin marking it verified. Reset to null when the email changes. The embedded application moves to submitted only once at least one principal has verified both email and identity. Admin approval requires every principal to have verified their email and identity, unless the underwriter skips that check. The API-key approve route does not.
+             * @description When the principal's email was confirmed, by entering an emailed code, accepting an invitation, or an admin marking it verified. Reset to null when the email changes. The embedded application moves to submitted only once at least one principal has verified their email, phone, and identity. Admin approval requires every principal to have verified all three, unless the underwriter skips that check. The API-key approve route does not.
              */
             email_verified_at?: string | null;
             /**
@@ -2261,7 +2261,7 @@ export interface components {
             email_manually_verified_at?: string | null;
             /**
              * Format: date-time
-             * @description When the principal's `contact_phone` was confirmed, by entering a code texted to it or an admin marking it verified. Reset to null when `contact_phone` changes.
+             * @description When the principal's `contact_phone` was confirmed, by entering a code texted to it or an admin marking it verified. Reset to null when `contact_phone` changes. Required alongside email and identity for submission and admin approval, as described on `email_verified_at`.
              */
             phone_verified_at?: string | null;
             /**
