@@ -1994,6 +1994,11 @@ export interface components {
             payment_intent_id?: string;
             /** Format: uuid */
             payment_method_id?: string;
+            /**
+             * Format: uuid
+             * @description Payment link that started this payment, when the payment came from one.
+             */
+            payment_link_id?: string | null;
             platform_fee?: number;
             source?: components["schemas"]["TransactionSourceType"];
             /** @enum {string} */
@@ -2681,7 +2686,7 @@ export interface components {
         /** @enum {string} */
         PaymentFailureType: "payment_method_error" | "processing_error";
         /** @enum {string} */
-        TransactionSourceType: "api" | "dashboard" | "iframe" | "system" | "subscription" | "admin";
+        TransactionSourceType: "api" | "dashboard" | "iframe" | "system" | "subscription" | "admin" | "payment_link";
         /** @enum {string} */
         WalletProviderType: "googlepay" | "applepay";
         /** @enum {string} */
@@ -2968,6 +2973,11 @@ export interface components {
             customer_id?: string;
             description?: string | null;
             statement_descriptor?: string;
+            /**
+             * Format: uuid
+             * @description Active payment link on the account. Sets the payment source to payment_link.
+             */
+            payment_link_id?: string;
             metadata?: components["schemas"]["Metadata"];
             recurring_payment?: components["schemas"]["RecurringPayment"];
         };
@@ -3002,6 +3012,8 @@ export interface components {
             recurring_payment?: components["schemas"]["RecurringPayment"];
             /** Format: uuid */
             payment_method_id?: string;
+            /** Format: uuid */
+            payment_link_id?: string | null;
             /** @enum {string} */
             state?: "requires_payment_method" | "requires_confirmation" | "requires_capture" | "processing_authorization" | "processing_capture" | "processing_sale" | "requires_review" | "succeeded" | "cancelled" | "errored_authorization" | "errored_capture" | "errored_sale";
             /** @description True when this payment intent can be retried. Use this value instead of inferring retryability from `state`. */
@@ -3375,6 +3387,11 @@ export interface components {
             payment_intent_id?: string;
             /** Format: uuid */
             payment_method_id?: string;
+            /**
+             * Format: uuid
+             * @description Payment link that started this payment, when the payment came from one.
+             */
+            payment_link_id?: string | null;
             platform_fee?: number;
             source?: components["schemas"]["TransactionSourceType"];
             state?: components["schemas"]["RefundStateType"];
@@ -3623,6 +3640,11 @@ export interface components {
             payment_intent_id?: string;
             /** Format: uuid */
             payment_method_id?: string;
+            /**
+             * Format: uuid
+             * @description Payment link that started this payment, when the payment came from one.
+             */
+            payment_link_id?: string | null;
             platform_fee?: number;
             source?: components["schemas"]["TransactionSourceType"];
             state?: components["schemas"]["RefundStateType"];
@@ -5450,6 +5472,8 @@ export interface operations {
                 /** @description Filter payment intents by id */
                 id?: components["parameters"]["PaymentIntentRecordIdQuery"];
                 processor_reference?: components["parameters"]["ProcessorReferenceQuery"];
+                /** @description Only payment intents whose metadata contains every given key and value, for example `metadata[order_id]=100`. */
+                metadata?: components["schemas"]["Metadata"];
             };
             header?: never;
             path?: never;
@@ -8374,7 +8398,7 @@ export const refundStateTypeValues: ReadonlyArray<FlattenedDeepRequired<componen
 export const subscriptionIntervalTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SubscriptionIntervalType"]> = ["day", "week", "month", "year"];
 export const subscriptionPlanTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SubscriptionPlanType"]> = ["fixed", "variable"];
 export const paymentFailureTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentFailureType"]> = ["payment_method_error", "processing_error"];
-export const transactionSourceTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TransactionSourceType"]> = ["api", "dashboard", "iframe", "system", "subscription", "admin"];
+export const transactionSourceTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TransactionSourceType"]> = ["api", "dashboard", "iframe", "system", "subscription", "admin", "payment_link"];
 export const walletProviderTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletProviderType"]> = ["googlepay", "applepay"];
 export const webhookEventTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WebhookEventType"]> = ["charge.cancelled", "charge.created", "charge.errored", "charge.failed", "charge.processing", "charge.requires_capture", "charge.requires_confirmation", "charge.requires_review", "charge.settlement_failed", "charge.succeeded", "customer.created", "customer.updated", "external_bank_account.created", "external_bank_account_intent.cancelled", "external_bank_account_intent.created", "external_bank_account_intent.failed", "external_bank_account_intent.requires_verification", "external_bank_account_intent.succeeded", "legal_entity.active", "legal_entity.created", "legal_entity.updated", "legal_entity_principal.created", "legal_entity_principal.updated", "legal_entity_application.approved", "legal_entity_application.denied", "legal_entity_application.needs_information", "legal_entity_application.pending", "legal_entity_application.provisionally_approved", "legal_entity_application.requirements_updated", "legal_entity_application.submitted", "legal_entity_application_principal.approved", "legal_entity_application_principal.denied", "legal_entity_application_principal.needs_information", "legal_entity_application_principal.pending", "legal_entity_application_principal.submitted", "merchant.created", "merchant.updated", "payment_intent.cancelled", "payment_intent.created", "payment_intent.errored_authorization", "payment_intent.errored_capture", "payment_intent.errored_sale", "payment_intent.processing_authorization", "payment_intent.processing_capture", "payment_intent.processing_sale", "payment_intent.requires_capture", "payment_intent.requires_confirmation", "payment_intent.requires_payment_method", "payment_intent.requires_review", "payment_intent.succeeded", "payment_method.updated", "payout.failed", "payout.notification_of_change", "payout.pending", "payout.processing", "payout.returned", "payout.same_day_missed", "payout.succeeded", "processor_transaction.completed", "refund.cancelled", "refund.created", "refund.failed", "refund.pending", "refund.processing", "refund.requires_review", "refund.succeeded", "setup_intent.cancelled", "setup_intent.created", "setup_intent.errored", "setup_intent.failed", "setup_intent.requires_confirmation", "setup_intent.requires_payment_method", "setup_intent.requires_review", "setup_intent.succeeded", "setup_intent.verifying", "void.created", "void.failed", "void.pending", "void.processing", "void.requires_review", "void.succeeded"];
 export const organizationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Organization"]["kind"]> = ["direct", "payfac"];
