@@ -3103,6 +3103,8 @@ export interface components {
             /** Format: uuid */
             organization_id?: string;
             organization_slug?: string;
+            /** @description Path of the page a payer opens, `/{organization_slug}/{slug}`. */
+            path?: string;
             /** Format: uuid */
             account_id?: string;
             slug?: string;
@@ -5472,6 +5474,8 @@ export interface operations {
                 /** @description Filter payment intents by id */
                 id?: components["parameters"]["PaymentIntentRecordIdQuery"];
                 processor_reference?: components["parameters"]["ProcessorReferenceQuery"];
+                /** @description Only payment intents started from this payment link. */
+                payment_link_id?: string;
                 /** @description Only payment intents whose metadata contains every given key and value, for example `metadata[order_id]=100`. */
                 metadata?: components["schemas"]["Metadata"];
             };
