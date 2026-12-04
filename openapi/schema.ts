@@ -2742,7 +2742,8 @@ export interface components {
             business_state?: string;
             business_postal_code?: string;
             business_country?: string;
-            tax_id_last4?: string;
+            /** @description Full legal entity tax ID as stored, or null if none is on file. */
+            tax_id?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
