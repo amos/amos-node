@@ -645,7 +645,7 @@ export interface paths {
         };
         /**
          * Retrieve a payment intent by ID
-         * @description Returns the payment intent. Authorize with the embed token from create, or with the status_token returned by a bitcoin confirm. The status token can only read this payment intent, and only until the bitcoin checkout expires.
+         * @description Returns the payment intent. Authorize with the embed token from create, or with the status_token returned by a bitcoin confirm. The status token can only read this payment intent, and only until one hour after the bitcoin checkout expires.
          */
         get: operations["GetEmbedPaymentIntent"];
         put?: never;
@@ -667,7 +667,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm a payment intent and wait for processor authorization or sale
-         * @description Confirms the payment intent and blocks until the processor approves or declines the authorization or sale. Returns 200 with the post-processor state (for example succeeded, requires_payment_method, or requires_capture). Capture for automatic_async intents may still complete asynchronously after authorization. A bitcoin confirm does not wait for payment. It returns processing_sale, bitcoin_checkout, and a status_token the iframe polls with until the intent succeeds or the checkout expires.
+         * @description Confirms the payment intent and blocks until the processor approves or declines the authorization or sale. Returns 200 with the post-processor state (for example succeeded, requires_payment_method, or requires_capture). Capture for automatic_async intents may still complete asynchronously after authorization. A bitcoin confirm does not wait for payment. It returns processing_sale, bitcoin_checkout, and a status_token the iframe can use to poll for settlement for up to one hour after the checkout expires.
          */
         post: operations["ConfirmEmbedPaymentIntent"];
         delete?: never;
@@ -1788,7 +1788,7 @@ export interface components {
              */
             legal_entity_application_principal_invitation_id?: string | null;
         };
-        /** @description Decoded payload of a bitcoin status_token. The token's audience is urn:amos:pay:embed:status. It authorizes GET /embed/payment_intents/{id} for this payment intent until the bitcoin checkout expires, and it cannot confirm a payment. */
+        /** @description Decoded payload of a bitcoin status_token. The token's audience is urn:amos:pay:embed:status. It authorizes GET /embed/payment_intents/{id} for this payment intent until one hour after the bitcoin checkout expires. It cannot confirm a payment. */
         PaymentIntentStatusTokenJwt: {
             /** Format: uuid */
             account_id: string;
@@ -3021,9 +3021,9 @@ export interface components {
             statement_descriptor?: string;
             /** Format: uuid */
             subscription_id?: string | null;
-            /** @description Present after a bitcoin confirm. The payment intent amount stays in USD cents. Read uri on each poll and use it as the payer QR code. */
+            /** @description Present after a bitcoin confirm. The payment intent amount stays in USD cents. Read uri on each poll for the payer QR code, and stop displaying the QR code at expires_at. */
             bitcoin_checkout?: components["schemas"]["BitcoinCheckout"];
-            /** @description Present on an embed bitcoin confirm. A read-only JWT the iframe sends as `Authorization: Embed <token>` to GET this payment intent until bitcoin_checkout.expires_at. It cannot confirm a payment. Omitted on every other response. */
+            /** @description Present on an embed bitcoin confirm. A read-only JWT the iframe sends as `Authorization: Embed <token>` to GET this payment intent until one hour after bitcoin_checkout.expires_at. It cannot confirm a payment. Omitted on every other response. */
             status_token?: string | null;
             /** Format: date-time */
             created_at?: string;
@@ -3500,6 +3500,9 @@ export interface components {
             payment_method_id?: string;
             /** Format: uuid */
             subscription_plan_id?: string;
+            /** @description Unix timestamp in seconds for when billing starts. Defaults to the current time. Must be within 5 minutes in the past and 1 year in the future. */
+            start_at?: number;
+            metadata?: components["schemas"]["Metadata"];
         };
         CreateSubscriptionRequest: {
             subscription: components["schemas"]["CreateSubscriptionInput"];
