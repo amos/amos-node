@@ -580,6 +580,46 @@ export interface paths {
         patch: operations["UpdateMerchant"];
         trace?: never;
     };
+    "/legal_entities/{legal_entity_id}/principal_invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email an invitation to add a principal to an existing legal entity
+         * @description Creates a pending principal application for the legal entity and emails a single-use link. Does not add an approved principal. The legal entity must belong to the authenticated organization and have an approved legal entity application. No `X-Account-Id` header is needed.
+         */
+        post: operations["CreateLegalEntityPrincipalInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/legal_entities/{legal_entity_id}/merchant_application_invitations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Email an invitation to complete an additional merchant application
+         * @description Emails a single-use link that expires after 72 hours. The application will be submitted under the existing legal entity for Amos review. The legal entity must belong to the authenticated organization and have an approved legal entity application. No `X-Account-Id` header is needed.
+         */
+        post: operations["CreateMerchantApplicationInvitation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/organization": {
         parameters: {
             query?: never;
@@ -2325,6 +2365,14 @@ export interface components {
             /** @description The code texted to the principal's phone. */
             code: string;
         };
+        CreateLegalEntityPrincipalInvitationRequest: {
+            principal_invitation: {
+                /** Format: email */
+                email: string;
+                first_name?: string;
+                last_name?: string;
+            };
+        };
         AcceptLegalEntityApplicationPrincipalInvitationRequest: {
             /** @description The invitation token from the emailed link. The link carries it after `#token=`, so the invite page reads it in the browser and sends it here. */
             token: string;
@@ -2820,6 +2868,33 @@ export interface components {
         };
         CreateMerchantApplicationRequest: {
             merchant_application: components["schemas"]["CreateMerchantApplicationInput"];
+        };
+        MerchantApplicationInvitation: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            legal_entity_application_id: string;
+            /**
+             * Format: uuid
+             * @description The merchant application submitted using this link, if any.
+             */
+            merchant_application_id?: string | null;
+            /** Format: email */
+            email: string;
+            /** @enum {string} */
+            state: "pending" | "expired" | "revoked" | "submitted" | "approved";
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        CreateMerchantApplicationInvitationRequest: {
+            merchant_application_invitation: {
+                /** Format: email */
+                email: string;
+            };
         };
         MerchantApplication: {
             /** Format: uuid */
@@ -5235,6 +5310,108 @@ export interface operations {
                 };
             };
             /** @description Unprocessable entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    CreateLegalEntityPrincipalInvitation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
+            path: {
+                legal_entity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLegalEntityPrincipalInvitationRequest"];
+            };
+        };
+        responses: {
+            /** @description Pending principal application created and invitation emailed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntityApplicationPrincipal"];
+                };
+            };
+            /** @description Legal entity not found in the authenticated organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The idempotency key is in use or was used with a different body */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The legal entity has no approved application, or the request is invalid */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    CreateMerchantApplicationInvitation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
+            path: {
+                legal_entity_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMerchantApplicationInvitationRequest"];
+            };
+        };
+        responses: {
+            /** @description Invitation created and emailed */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantApplicationInvitation"];
+                };
+            };
+            /** @description Legal entity not found in the authenticated organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The idempotency key is in use or was used with a different body */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The legal entity has no approved application, or the request is invalid */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -8418,6 +8595,7 @@ export const paymentFailureTypeValues: ReadonlyArray<FlattenedDeepRequired<compo
 export const transactionSourceTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TransactionSourceType"]> = ["api", "dashboard", "iframe", "system", "subscription", "admin", "payment_link"];
 export const walletProviderTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletProviderType"]> = ["googlepay", "applepay"];
 export const webhookEventTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WebhookEventType"]> = ["charge.cancelled", "charge.created", "charge.errored", "charge.failed", "charge.processing", "charge.requires_capture", "charge.requires_confirmation", "charge.requires_review", "charge.settlement_failed", "charge.succeeded", "customer.created", "customer.updated", "external_bank_account.created", "external_bank_account_intent.cancelled", "external_bank_account_intent.created", "external_bank_account_intent.failed", "external_bank_account_intent.requires_verification", "external_bank_account_intent.succeeded", "legal_entity.active", "legal_entity.created", "legal_entity.updated", "legal_entity_principal.created", "legal_entity_principal.updated", "legal_entity_application.approved", "legal_entity_application.denied", "legal_entity_application.information_requested", "legal_entity_application.needs_information", "legal_entity_application.pending", "legal_entity_application.provisionally_approved", "legal_entity_application.requirements_updated", "legal_entity_application.submitted", "legal_entity_application_principal.approved", "legal_entity_application_principal.denied", "legal_entity_application_principal.needs_information", "legal_entity_application_principal.pending", "legal_entity_application_principal.submitted", "merchant.created", "merchant.updated", "payment_intent.cancelled", "payment_intent.created", "payment_intent.errored_authorization", "payment_intent.errored_capture", "payment_intent.errored_sale", "payment_intent.processing_authorization", "payment_intent.processing_capture", "payment_intent.processing_sale", "payment_intent.requires_capture", "payment_intent.requires_confirmation", "payment_intent.requires_payment_method", "payment_intent.requires_review", "payment_intent.succeeded", "payment_method.updated", "payout.failed", "payout.notification_of_change", "payout.pending", "payout.processing", "payout.returned", "payout.same_day_missed", "payout.succeeded", "processor_transaction.completed", "refund.cancelled", "refund.created", "refund.failed", "refund.pending", "refund.processing", "refund.requires_review", "refund.succeeded", "setup_intent.cancelled", "setup_intent.created", "setup_intent.errored", "setup_intent.failed", "setup_intent.requires_confirmation", "setup_intent.requires_payment_method", "setup_intent.requires_review", "setup_intent.succeeded", "setup_intent.verifying", "void.created", "void.failed", "void.pending", "void.processing", "void.requires_review", "void.succeeded"];
+export const merchantApplicationInvitationStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MerchantApplicationInvitation"]["state"]> = ["pending", "expired", "revoked", "submitted", "approved"];
 export const organizationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Organization"]["kind"]> = ["direct", "payfac"];
 export const originApplepayRegistrationStateTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OriginApplepayRegistrationStateType"]> = ["pending", "skipped", "registered", "failed"];
 export const paymentIntentStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentIntent"]["state"]> = ["requires_payment_method", "requires_confirmation", "requires_capture", "processing_authorization", "processing_capture", "processing_sale", "requires_review", "succeeded", "cancelled", "errored_authorization", "errored_capture", "errored_sale"];
