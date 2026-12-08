@@ -707,7 +707,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm a payment intent and wait for processor authorization or sale
-         * @description Confirms the payment intent and blocks until the processor approves or declines the authorization or sale. Returns 200 with the post-processor state (for example succeeded, requires_payment_method, or requires_capture). Capture for automatic_async intents may still complete asynchronously after authorization. A bitcoin confirm does not wait for payment. It returns processing_sale, bitcoin_checkout, and a status_token the iframe can use to poll for settlement for up to one hour after the checkout expires.
+         * @description Confirms the payment intent and blocks until the processor approves or declines the authorization or sale. Returns 200 with the post-processor state (for example succeeded, requires_payment_method, or requires_capture). Capture for automatic_async intents may still complete asynchronously after authorization. A bitcoin confirm does not wait for payment. It returns processing_sale, bitcoin_checkout, and a status_token the iframe can use to poll for settlement for up to one hour after the checkout expires. A Bitcoin intent remains in processing_sale while OpenNode is awaiting payment or confirmation, even if the checkout timer has elapsed. When OpenNode confirms expiry, the intent becomes cancelled and Amos emits payment_intent.cancelled. Stop presenting the old checkout and create and confirm a new intent to retry.
          */
         post: operations["ConfirmEmbedPaymentIntent"];
         delete?: never;
@@ -2015,6 +2015,7 @@ export interface components {
             /** Format: uuid */
             account_id?: string;
             adjustment_reason?: string;
+            /** @description Charge amount in the currency's minor units. For an accepted on-chain Bitcoin underpayment, this is the gross USD amount actually settled, in cents before fees. This is also the amount in the charge.succeeded webhook. Bitcoin overpayments do not increase this amount. */
             amount?: number;
             /** Format: uuid */
             billing_agreement_version_id?: string;
@@ -3076,6 +3077,7 @@ export interface components {
             id?: string;
             /** Format: uuid */
             account_id?: string;
+            /** @description Requested amount in the currency's minor units. For Bitcoin, this remains the original USD quote even if Amos accepts an underpayment. */
             amount?: number;
             capture_method?: components["schemas"]["PaymentIntentCaptureMethodType"];
             /** Format: uuid */
