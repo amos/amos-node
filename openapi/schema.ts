@@ -1774,6 +1774,7 @@ export interface components {
         Metadata: {
             [key: string]: string | null;
         };
+        NullablePaymentMetadata: components["schemas"]["Metadata"] | (never | null);
         Error: {
             errors: {
                 [key: string]: string[];
@@ -1877,14 +1878,14 @@ export interface components {
         };
         BankAccountProfile: {
             /** @description Account holder name. Letters, spaces, hyphens, apostrophes, and periods only. */
-            account_holder_name?: string;
+            account_holder_name?: string | null;
             account_holder_type?: string;
-            account_type?: string;
-            bank_name?: string;
+            account_type?: string | null;
+            bank_name?: string | null;
             fingerprint?: string | null;
-            last4?: string;
+            last4?: string | null;
             /** @description ABA routing number. A nine-digit value must pass the ABA checksum. */
-            routing_number?: string;
+            routing_number?: string | null;
             state?: string;
             /** @description True when the bank account was verified via Plaid Auth. */
             verified?: boolean;
@@ -1906,15 +1907,15 @@ export interface components {
             state?: string;
         };
         BillingAddress: {
-            address_line1?: string;
+            address_line1?: string | null;
             address_line2?: string | null;
-            city?: string;
-            country?: string;
-            email?: string;
-            name?: string;
-            phone?: string;
-            postal_code?: string;
-            state?: string;
+            city?: string | null;
+            country?: string | null;
+            email?: string | null;
+            name?: string | null;
+            phone?: string | null;
+            postal_code?: string | null;
+            state?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -1930,13 +1931,13 @@ export interface components {
             state?: string;
         };
         MailingAddress: {
-            address_line1?: string;
+            address_line1?: string | null;
             address_line2?: string | null;
-            city?: string;
-            country?: string;
-            name?: string;
-            postal_code?: string;
-            state?: string;
+            city?: string | null;
+            country?: string | null;
+            name?: string | null;
+            postal_code?: string | null;
+            state?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -1962,29 +1963,29 @@ export interface components {
             wallet_payload: string;
         };
         CardProfile: {
-            avs_check?: string;
+            avs_check?: string | null;
             avs_check_message?: string | null;
-            brand?: string;
+            brand?: string | null;
             /** @description Cardholder name as stored on the card. 2-26 characters when present. Letters, numbers, spaces, periods, commas, apostrophes, hyphens, slashes, and ampersands. */
             card_holder_name?: string | null;
-            cvc_check?: string;
+            cvc_check?: string | null;
             cvc_check_message?: string | null;
-            exp_month?: number;
-            exp_year?: number;
-            first6?: string;
+            exp_month?: number | null;
+            exp_year?: number | null;
+            first6?: string | null;
             funding?: string | null;
             fingerprint?: string | null;
-            last4?: string;
+            last4?: string | null;
             state?: string;
             three_d_secure_supported?: boolean | null;
             /**
              * Format: uuid
              * @description Vault UUID for this card. Used for charges and Vault callbacks.
              */
-            vault_token?: string;
-            wallet_provider?: components["schemas"]["WalletProviderType"];
+            vault_token?: string | null;
+            wallet_provider?: components["schemas"]["WalletProviderType"] | (null);
             /** Format: date-time */
-            card_updated_at?: string;
+            card_updated_at?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -2004,7 +2005,7 @@ export interface components {
             merchant_id?: string;
             /** Format: uuid */
             processor_id?: string;
-            worldpay_mid?: string;
+            worldpay_mid?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -2014,7 +2015,7 @@ export interface components {
             id?: string;
             /** Format: uuid */
             account_id?: string;
-            adjustment_reason?: string;
+            adjustment_reason?: components["schemas"]["PaymentAdjustmentReasonType"];
             /** @description Charge amount in the currency's minor units. For an accepted on-chain Bitcoin underpayment, this is the gross USD amount actually settled, in cents before fees. This is also the amount in the charge.succeeded webhook. Bitcoin overpayments do not increase this amount. */
             amount?: number;
             /** Format: uuid */
@@ -2023,16 +2024,16 @@ export interface components {
             /** Format: uuid */
             customer_id?: string;
             description?: string | null;
-            failure?: components["schemas"]["PaymentFailure"] | null;
+            failure?: components["schemas"]["PaymentFailure"];
             /** @enum {string|null} */
             allowed_reverse_action?: "void" | "refund" | null;
-            metadata?: components["schemas"]["Metadata"];
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
             /** Format: uuid */
-            original_transaction_id?: string;
+            original_transaction_id?: string | null;
             /** Format: uuid */
-            parent_transaction_id?: string;
+            parent_transaction_id?: string | null;
             /** Format: uuid */
-            payment_intent_id?: string;
+            payment_intent_id?: string | null;
             /** Format: uuid */
             payment_method_id?: string;
             /**
@@ -2041,14 +2042,14 @@ export interface components {
              */
             payment_link_id?: string | null;
             platform_fee?: number;
-            source?: components["schemas"]["TransactionSourceType"];
+            source?: components["schemas"]["NullablePaymentSourceType"];
             /** @enum {string} */
             state?: "cancelled" | "errored" | "failed" | "processing" | "requires_capture" | "requires_confirmation" | "requires_review" | "settlement_failed" | "succeeded";
-            statement_descriptor?: string;
+            statement_descriptor?: string | null;
             /** Format: uuid */
             subscription_id?: string | null;
             /** Format: date-time */
-            succeeded_at?: string;
+            succeeded_at?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -2079,14 +2080,14 @@ export interface components {
         Customer: {
             /** Format: uuid */
             id?: string;
-            email?: string;
-            metadata?: components["schemas"]["Metadata"];
+            email?: string | null;
+            metadata?: components["schemas"]["Metadata"] | (never | null);
             name?: string;
             /** Format: uuid */
             organization_id?: string;
-            phone?: string;
+            phone?: string | null;
             type?: string;
-            mailing_address?: components["schemas"]["MailingAddress"];
+            mailing_address?: components["schemas"]["MailingAddress"] | (never | null);
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -2136,12 +2137,12 @@ export interface components {
             id?: string;
             /** Format: uuid */
             organization_id?: string;
-            metadata?: components["schemas"]["Metadata"];
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
             /** @enum {string} */
             type?: "external_card" | "external_bank_account";
-            external_bank_account_profile?: components["schemas"]["BankAccountProfile"];
-            external_card_profile?: components["schemas"]["CardProfile"];
-            external_billing_address?: components["schemas"]["BillingAddress"];
+            external_bank_account_profile?: components["schemas"]["BankAccountProfile"] | (never | null);
+            external_card_profile?: components["schemas"]["CardProfile"] | (never | null);
+            external_billing_address?: components["schemas"]["BillingAddress"] | (never | null);
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -2224,11 +2225,11 @@ export interface components {
             id?: string;
             /** Format: uuid */
             legal_entity_application_id?: string;
-            document_type?: components["schemas"]["LegalEntityDocumentType"];
+            document_type?: components["schemas"]["LegalEntityDocumentResponseType"];
             /** Format: uuid */
             file_upload_id?: string;
             file_name?: string;
-            byte_size?: number;
+            byte_size?: number | null;
             status?: components["schemas"]["LegalEntityApplicationDocumentStatus"];
             /** Format: date-time */
             reviewed_at?: string | null;
@@ -2283,20 +2284,25 @@ export interface components {
                     verified_at?: string | null;
                 };
             };
-            first_name?: string;
-            last_name?: string;
-            email?: string;
-            date_of_birth?: string;
-            address_line1?: string;
-            address_line2?: string;
-            city?: string;
-            state?: string;
-            country?: string;
-            postal_code?: string;
-            stake_percent?: number;
-            contact_phone?: string;
-            tax_id_last4?: string;
-            title?: string;
+            first_name?: string | null;
+            last_name?: string | null;
+            email?: string | null;
+            /** Format: date */
+            date_of_birth?: string | null;
+            address_line1?: string | null;
+            address_line2?: string | null;
+            city?: string | null;
+            state?: string | null;
+            country?: string | null;
+            postal_code?: string | null;
+            /**
+             * Format: decimal
+             * @example 12.5
+             */
+            stake_percent?: string | null;
+            contact_phone?: string | null;
+            tax_id_last4?: string | null;
+            title?: string | null;
             /**
              * Format: date-time
              * @description When the principal's email was confirmed, by entering an emailed code, accepting an invitation, or an admin marking it verified. Reset to null when the email changes. The embedded application moves to submitted only once at least one principal has verified their email, phone, and identity. Admin approval requires every principal to have verified all three, unless the underwriter skips that check. The API-key approve route does not.
@@ -2405,18 +2411,19 @@ export interface components {
                  */
                 stake_percent?: string;
             }[];
-            title?: string;
+            title?: string | null;
             first_name?: string;
             last_name?: string;
-            email?: string;
+            email?: string | null;
+            /** Format: date */
             date_of_birth?: string;
             address_line1?: string;
-            address_line2?: string;
+            address_line2?: string | null;
             city?: string;
             state?: string;
             country?: string;
             postal_code?: string;
-            contact_phone?: string;
+            contact_phone?: string | null;
             tax_id_last4?: string;
             /** Format: date-time */
             created_at?: string;
@@ -2431,6 +2438,11 @@ export interface components {
         LegalEntityOwnershipType: "public" | "private";
         /** @enum {string} */
         LegalEntityDocumentType: "irs_cp_575";
+        /**
+         * @description Document type stored on a legal entity application.
+         * @enum {string}
+         */
+        LegalEntityDocumentResponseType: "annual_report" | "appointment_of_treasurer" | "articles_of_incorporation" | "campaign_finance_report" | "certificate_of_good_standing" | "committee_registration" | "election_filing" | "irs_1023" | "irs_501c" | "irs_8871" | "irs_8976" | "irs_cp_575" | "irs_w9" | "meeting_minutes" | "state_charity_registration" | "state_registration_paperwork" | "statement_of_organization" | "tax_document" | "vendor_contract" | "voided_check";
         /** @enum {string} */
         ApplicationSurveyChannel: "website" | "email" | "internal" | "social_media";
         /** @enum {string} */
@@ -2520,6 +2532,9 @@ export interface components {
         AverageTransactionAmount: "under_10" | "10_to_24_99" | "25_to_49_99" | "50_to_74_99" | "75_to_99_99" | "100_to_199_99" | "200_to_499_99" | "500_and_up";
         /** @enum {string} */
         MerchantBusinessCategoryType: "business_association" | "charity" | "church" | "county" | "federal" | "fraternal_org" | "government" | "higher_education" | "k12" | "labor_union" | "local" | "ministry" | "pac" | "parachurch" | "party" | "preschool" | "social_club" | "social_welfare" | "state" | "tribal" | "vendor" | "veterans_org";
+        MerchantBusinessCategoryResponse: components["schemas"]["MerchantBusinessCategoryType"] | ("candidate" | "government_services" | null);
+        /** @description An unset or blank value in a merchant application. */
+        BlankMerchantApplicationResponseValue: string | null;
         /**
          * @description How funds are captured after payment confirmation.
          *     `automatic` performs a sale (authorize and capture together).
@@ -2530,6 +2545,8 @@ export interface components {
         PaymentIntentCaptureMethodType: "automatic" | "automatic_async" | "manual";
         /** @enum {string} */
         PaymentLinkAmountType: "fixed" | "open";
+        /** @enum {string} */
+        PaymentLinkAmountResponseType: "fixed" | "customer_entered";
         /** @enum {string} */
         PaymentMethodType: "card" | "bank_account" | "googlepay" | "applepay" | "bitcoin";
         /**
@@ -2672,13 +2689,22 @@ export interface components {
         };
         /** @description Payment method allowed on a render template, payment link, or merchant application. */
         AllowedPaymentMethodInput: components["schemas"]["AllowedCardPaymentMethodInput"] | components["schemas"]["AllowedBankAccountPaymentMethodInput"] | components["schemas"]["AllowedGooglePayPaymentMethodInput"] | components["schemas"]["AllowedApplePayPaymentMethodInput"] | components["schemas"]["AllowedBitcoinPaymentMethodInput"];
+        /** @enum {boolean|null} */
+        DisabledPaymentMethodOption: false | null;
+        DisabledPaymentMethodResponseOptions: {
+            moto?: components["schemas"]["DisabledPaymentMethodOption"];
+            verification?: components["schemas"]["DisabledPaymentMethodOption"];
+        };
         AllowedCardPaymentMethod: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             type: "card";
-            options: components["schemas"]["AllowedCardPaymentMethodOptions"];
+            options: {
+                moto?: boolean | null;
+                verification?: components["schemas"]["DisabledPaymentMethodOption"];
+            };
         };
         AllowedBankAccountPaymentMethod: {
             /**
@@ -2686,7 +2712,10 @@ export interface components {
              * @enum {string}
              */
             type: "bank_account";
-            options: components["schemas"]["AllowedBankAccountPaymentMethodOptions"];
+            options: {
+                moto?: components["schemas"]["DisabledPaymentMethodOption"];
+                verification?: boolean | null;
+            };
         };
         AllowedGooglePayPaymentMethod: {
             /**
@@ -2694,7 +2723,7 @@ export interface components {
              * @enum {string}
              */
             type: "googlepay";
-            options: components["schemas"]["AllowedGooglePayPaymentMethodOptions"];
+            options: components["schemas"]["DisabledPaymentMethodResponseOptions"];
         };
         AllowedApplePayPaymentMethod: {
             /**
@@ -2702,7 +2731,7 @@ export interface components {
              * @enum {string}
              */
             type: "applepay";
-            options: components["schemas"]["AllowedApplePayPaymentMethodOptions"];
+            options: components["schemas"]["DisabledPaymentMethodResponseOptions"];
         };
         AllowedBitcoinPaymentMethod: {
             /**
@@ -2710,7 +2739,7 @@ export interface components {
              * @enum {string}
              */
             type: "bitcoin";
-            options: components["schemas"]["AllowedBitcoinPaymentMethodOptions"];
+            options: components["schemas"]["DisabledPaymentMethodResponseOptions"];
         };
         /** @description Allowed payment method returned in API responses and render token JWT payloads. */
         AllowedPaymentMethod: components["schemas"]["AllowedCardPaymentMethod"] | components["schemas"]["AllowedBankAccountPaymentMethod"] | components["schemas"]["AllowedGooglePayPaymentMethod"] | components["schemas"]["AllowedApplePayPaymentMethod"] | components["schemas"]["AllowedBitcoinPaymentMethod"];
@@ -2731,11 +2760,15 @@ export interface components {
             type: components["schemas"]["PaymentFailureType"];
             /** @description Human readable explanation. Safe to show to the merchant. */
             message: string;
-        };
+        } | null;
         /** @enum {string} */
         PaymentFailureType: "payment_method_error" | "processing_error";
         /** @enum {string} */
         TransactionSourceType: "api" | "dashboard" | "iframe" | "system" | "subscription" | "admin" | "payment_link";
+        /** @description Null when a persisted source code is not recognized. */
+        NullablePaymentSourceType: components["schemas"]["TransactionSourceType"] | (null);
+        /** @enum {string|null} */
+        PaymentAdjustmentReasonType: "duplicate" | "fraud" | "requested_by_customer" | "other" | null;
         /** @enum {string} */
         WalletProviderType: "googlepay" | "applepay";
         /** @enum {string} */
@@ -2762,11 +2795,17 @@ export interface components {
             id?: string;
             requirement_type?: string;
             state?: string;
-            message?: string;
+            message?: string | null;
             reason_code?: string | null;
-            /** Format: date-time */
+            /**
+             * @description Legacy UTC timestamp with second precision.
+             * @example 2026-09-30 10:11:12 UTC
+             */
             satisfied_at?: string | null;
-            /** Format: date-time */
+            /**
+             * @description Legacy UTC timestamp with second precision.
+             * @example 2026-10-01 14:15:00 UTC
+             */
             waived_at?: string | null;
             /** Format: date-time */
             created_at?: string;
@@ -2783,13 +2822,13 @@ export interface components {
             parent_legal_entity_id?: string | null;
             entity_type?: components["schemas"]["LegalEntityEntityType"];
             ownership_type?: components["schemas"]["LegalEntityOwnershipType"];
-            contact_email?: string;
-            contact_phone?: string;
-            business_address_line1?: string;
+            contact_email?: string | null;
+            contact_phone?: string | null;
+            business_address_line1?: string | null;
             business_address_line2?: string | null;
-            business_city?: string;
-            business_state?: string;
-            business_postal_code?: string;
+            business_city?: string | null;
+            business_state?: string | null;
+            business_postal_code?: string | null;
             business_country?: string;
             /** @description Full legal entity tax ID as stored, or null if none is on file. */
             tax_id?: string | null;
@@ -2801,7 +2840,7 @@ export interface components {
         LegalEntityApplication: {
             /** Format: uuid */
             id?: string;
-            legal_name?: string;
+            legal_name?: string | null;
             /** Format: uuid */
             organization_id?: string;
             /**
@@ -2809,27 +2848,29 @@ export interface components {
              * @description Set when the application is provisionally approved or approved and the legal entity is created.
              */
             legal_entity_id?: string | null;
-            entity_type?: components["schemas"]["LegalEntityEntityType"];
-            ownership_type?: components["schemas"]["LegalEntityOwnershipType"];
-            contact_email?: string;
-            contact_phone?: string;
-            business_address_line1?: string;
+            /** @description Can be null or blank on an incomplete application. */
+            entity_type?: components["schemas"]["LegalEntityEntityType"] | (string | null);
+            /** @description Can be null or blank on an incomplete application. */
+            ownership_type?: components["schemas"]["LegalEntityOwnershipType"] | (string | null);
+            contact_email?: string | null;
+            contact_phone?: string | null;
+            business_address_line1?: string | null;
             business_address_line2?: string | null;
-            business_city?: string;
-            business_state?: string;
-            business_postal_code?: string;
-            business_country?: string;
+            business_city?: string | null;
+            business_state?: string | null;
+            business_postal_code?: string | null;
+            business_country?: string | null;
             state?: components["schemas"]["LegalEntityApplicationStateType"];
-            tax_id_last4?: string;
-            /** Format: date-time */
+            tax_id_last4?: string | null;
+            /** @description Legacy UTC timestamp with second precision. */
             approved_at?: string | null;
-            /** Format: date-time */
+            /** @description Legacy UTC timestamp with second precision. */
             denied_at?: string | null;
-            /** Format: date-time */
+            /** @description Legacy UTC timestamp with second precision. */
             needs_information_at?: string | null;
-            /** Format: date-time */
+            /** @description Legacy UTC timestamp with second precision. */
             provisionally_approved_at?: string | null;
-            /** Format: date-time */
+            /** @description Legacy UTC timestamp with second precision. */
             provisional_expires_at?: string | null;
             decision_reason?: string | null;
             /** Format: date-time */
@@ -2900,49 +2941,49 @@ export interface components {
         MerchantApplication: {
             /** Format: uuid */
             id?: string;
-            annual_transaction_volume?: components["schemas"]["AnnualTransactionVolume"];
-            average_transaction_amount?: components["schemas"]["AverageTransactionAmount"];
-            business_category?: components["schemas"]["MerchantBusinessCategoryType"];
-            business_description?: string;
-            city?: string;
-            country_code?: string;
-            customer_service_number?: string;
-            dba_name?: string;
-            echeck_billing_descriptor?: string;
-            echeck_company_name?: string;
-            echeck_enabled?: string;
+            annual_transaction_volume?: components["schemas"]["AnnualTransactionVolume"] | components["schemas"]["BlankMerchantApplicationResponseValue"];
+            average_transaction_amount?: components["schemas"]["AverageTransactionAmount"] | components["schemas"]["BlankMerchantApplicationResponseValue"];
+            business_category?: components["schemas"]["MerchantBusinessCategoryResponse"] | components["schemas"]["BlankMerchantApplicationResponseValue"];
+            business_description?: string | null;
+            city?: string | null;
+            country_code?: string | null;
+            customer_service_number?: string | null;
+            dba_name?: string | null;
+            echeck_billing_descriptor?: string | null;
+            echeck_company_name?: string | null;
+            echeck_enabled?: boolean | null;
             /**
              * Format: uuid
              * @description Bank account linked for this merchant application. Absent until the embedded connect succeeds.
              */
             external_account_id?: string | null;
-            hard_coded_billing_descriptor?: string;
-            has_accepted_credit_cards?: boolean;
+            hard_coded_billing_descriptor?: string | null;
+            has_accepted_credit_cards?: boolean | null;
             /** Format: uuid */
-            legal_entity_application_id?: string;
-            max_daily_credits_amount?: number;
-            max_daily_debits_amount?: number;
-            max_monthly_credits_amount?: number;
-            max_monthly_debits_amount?: number;
-            max_single_debit_amount?: number;
+            legal_entity_application_id?: string | null;
+            max_daily_credits_amount?: number | null;
+            max_daily_debits_amount?: number | null;
+            max_monthly_credits_amount?: number | null;
+            max_monthly_debits_amount?: number | null;
+            max_single_debit_amount?: number | null;
             /** @description Maximum single transaction amount in cents. */
-            max_transaction_amount?: number;
-            max_transaction_amount_reason?: string;
-            mcc?: string;
-            postal_code?: string;
-            primary_contact_email_address?: string;
-            primary_contact_first_name?: string;
-            primary_contact_last_name?: string;
-            primary_contact_phone?: string;
+            max_transaction_amount?: number | null;
+            max_transaction_amount_reason?: string | null;
+            mcc?: string | null;
+            postal_code?: string | null;
+            primary_contact_email_address?: string | null;
+            primary_contact_first_name?: string | null;
+            primary_contact_last_name?: string | null;
+            primary_contact_phone?: string | null;
             purchase_currency?: string;
-            settlement_currency?: string;
-            settlement_days?: number;
-            state_province?: string;
-            street_address1?: string;
-            street_address2?: string;
-            support_email?: string;
-            support_phone?: string;
-            website_url?: string;
+            settlement_currency?: string | null;
+            settlement_days?: number | null;
+            state_province?: string | null;
+            street_address1?: string | null;
+            street_address2?: string | null;
+            support_email?: string | null;
+            support_phone?: string | null;
+            website_url?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -2957,42 +2998,42 @@ export interface components {
             /** Format: uuid */
             legal_entity_id?: string;
             allowed_payment_methods?: components["schemas"]["AllowedPaymentMethod"][];
-            business_category?: components["schemas"]["MerchantBusinessCategoryType"];
-            business_description?: string;
+            business_category?: components["schemas"]["MerchantBusinessCategoryResponse"];
+            business_description?: string | null;
             city?: string;
             country_code?: string;
-            customer_service_number?: string;
-            has_accepted_credit_cards?: boolean;
+            customer_service_number?: string | null;
+            has_accepted_credit_cards?: boolean | null;
             dba_name?: string;
-            echeck_billing_descriptor?: string;
-            echeck_company_name?: string;
-            echeck_enabled?: boolean;
+            echeck_billing_descriptor?: string | null;
+            echeck_company_name?: string | null;
+            echeck_enabled?: boolean | null;
             hard_coded_billing_descriptor?: string;
             /** @description Maximum single transaction amount in cents. */
-            max_transaction_amount?: number;
+            max_transaction_amount?: number | null;
             /** Format: uuid */
             merchant_application_id?: string;
             mcc?: string;
-            naics_code?: string;
+            naics_code?: string | null;
             postal_code?: string;
-            primary_contact_email_address?: string;
-            primary_contact_first_name?: string;
-            primary_contact_last_name?: string;
-            primary_contact_phone?: string;
+            primary_contact_email_address?: string | null;
+            primary_contact_first_name?: string | null;
+            primary_contact_last_name?: string | null;
+            primary_contact_phone?: string | null;
             /**
-             * Format: date-time
-             * @description Set while the merchant is provisionally approved. Cleared on full approval.
+             * @description Set while the merchant is provisionally approved. Cleared on full approval. Serialized as YYYY-MM-DD HH:MM:SS UTC.
+             * @example 2026-12-01 03:04:05 UTC
              */
             provisional_expires_at?: string | null;
             purchase_currency?: string;
-            settlement_currency?: string;
+            settlement_currency?: string | null;
             state_province?: string;
             street_address1?: string;
-            street_address2?: string;
+            street_address2?: string | null;
             sub_merchant_id?: string;
-            support_email?: string;
-            support_phone?: string;
-            website_url?: string;
+            support_email?: string | null;
+            support_phone?: string | null;
+            website_url?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -3078,18 +3119,19 @@ export interface components {
             /** Format: uuid */
             account_id?: string;
             /** @description Requested amount in the currency's minor units. For Bitcoin, this remains the original USD quote even if Amos accepts an underpayment. */
-            amount?: number;
-            capture_method?: components["schemas"]["PaymentIntentCaptureMethodType"];
+            amount?: number | null;
+            /** @description Null when a persisted capture method code is not recognized. */
+            capture_method?: components["schemas"]["PaymentIntentCaptureMethodType"] | (null);
             /** Format: uuid */
-            charge_id?: string;
+            charge_id?: string | null;
             currency?: string;
             /** Format: uuid */
-            customer_id?: string;
-            description?: string;
-            metadata?: components["schemas"]["Metadata"];
-            recurring_payment?: components["schemas"]["RecurringPayment"];
+            customer_id?: string | null;
+            description?: string | null;
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
+            recurring_payment?: components["schemas"]["RecurringPaymentResponse"];
             /** Format: uuid */
-            payment_method_id?: string;
+            payment_method_id?: string | null;
             /** Format: uuid */
             payment_link_id?: string | null;
             /** @enum {string} */
@@ -3127,6 +3169,18 @@ export interface components {
             transaction_link_id?: string;
             /** @description Amount of the initial recurring charge, in the smallest currency unit. Send this with the network identifiers on subsequent merchant-initiated charges. */
             original_amount?: number;
+        };
+        /** @description Recurring payment details as returned on a payment intent. */
+        RecurringPaymentResponse: {
+            /**
+             * @description Whether this is the first payment in the series, as a string.
+             * @enum {string}
+             */
+            initial?: "true" | "false";
+            network_transaction_id?: string;
+            transaction_link_id?: string;
+            /** @description Initial recurring charge amount in minor units. Null if the stored value cannot be read as an integer. */
+            original_amount?: number | null;
         };
         CreatePaymentLinkInput: {
             slug?: string;
@@ -3187,21 +3241,21 @@ export interface components {
             account_id?: string;
             slug?: string;
             active?: boolean;
-            amount_type?: components["schemas"]["PaymentLinkAmountType"];
-            amount?: number;
+            amount_type?: components["schemas"]["PaymentLinkAmountResponseType"];
+            amount?: number | null;
             /** Format: uri */
-            image_url?: string;
-            minimum_amount?: number;
-            maximum_amount?: number;
+            image_url?: string | null;
+            minimum_amount?: number | null;
+            maximum_amount?: number | null;
             suggested_amounts?: number[];
             currency?: string;
             description?: string | null;
-            statement_descriptor?: string;
+            statement_descriptor?: string | null;
             /** Format: uri */
-            success_url?: string;
-            title?: string;
+            success_url?: string | null;
+            title?: string | null;
             /** Format: uri */
-            cancel_url?: string;
+            cancel_url?: string | null;
             allowed_payment_methods?: components["schemas"]["AllowedPaymentMethod"][];
             metadata?: components["schemas"]["Metadata"];
             /** Format: date-time */
@@ -3289,11 +3343,11 @@ export interface components {
             id?: string;
             /** Format: uuid */
             customer_id?: string;
-            metadata?: components["schemas"]["Metadata"];
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
             type?: components["schemas"]["PaymentMethodType"];
-            bank_account_profile?: components["schemas"]["BankAccountProfile"];
-            billing_address?: components["schemas"]["BillingAddress"];
-            card_profile?: components["schemas"]["CardProfile"];
+            bank_account_profile?: components["schemas"]["BankAccountProfile"] | (never | null);
+            billing_address?: components["schemas"]["BillingAddress"] | (never | null);
+            card_profile?: components["schemas"]["CardProfile"] | (never | null);
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -3342,7 +3396,7 @@ export interface components {
             amount?: number;
             currency?: string;
             direction?: components["schemas"]["PayoutDirectionType"];
-            metadata?: components["schemas"]["Metadata"];
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
             /** Format: uuid */
             organization_id?: string;
             prefix?: string;
@@ -3373,23 +3427,26 @@ export interface components {
              */
             organization_id?: string | null;
             approved?: boolean;
-            avs_check?: string;
-            avs_check_message?: string;
-            cvc_check?: string;
-            cvc_check_message?: string;
+            avs_check?: string | null;
+            avs_check_message?: string | null;
+            cvc_check?: string | null;
+            cvc_check_message?: string | null;
             external_reference?: string;
-            metadata?: components["schemas"]["Metadata"];
+            merchant_advice_code?: string | null;
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
             /** Format: uuid */
             payment_method_id?: string;
             /** Format: uuid */
-            payment_transaction_id?: string;
-            /** @enum {string} */
-            payment_transaction_type?: "charge" | "refund" | "void";
-            processor_reference?: string;
-            network_transaction_id?: string;
-            transaction_link_id?: string;
-            /** @enum {string} */
-            transaction_type?: "authorization" | "authorization_reversal" | "capture" | "credit" | "echeck_credit" | "echeck_sale" | "echeck_void" | "sale" | "void";
+            processor_id?: string;
+            /** Format: uuid */
+            payment_transaction_id?: string | null;
+            /** @enum {string|null} */
+            payment_transaction_type?: "charge" | "refund" | "void" | "payment_transaction" | null;
+            processor_reference?: string | null;
+            network_transaction_id?: string | null;
+            transaction_link_id?: string | null;
+            /** @enum {string|null} */
+            transaction_type?: "authorization" | "authorization_reversal" | "capture" | "credit" | "echeck_credit" | "echeck_sale" | "echeck_void" | "sale" | "void" | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -3449,37 +3506,37 @@ export interface components {
             id?: string;
             /** Format: uuid */
             account_id?: string;
-            adjustment_reason?: string;
-            amount?: number;
+            adjustment_reason?: components["schemas"]["PaymentAdjustmentReasonType"];
+            amount?: number | null;
             /** Format: uuid */
             billing_agreement_version_id?: string;
             currency?: string;
             /** Format: uuid */
             customer_id?: string;
             description?: string | null;
-            failure?: components["schemas"]["PaymentFailure"] | null;
-            metadata?: components["schemas"]["Metadata"];
+            failure?: components["schemas"]["PaymentFailure"];
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
             /** Format: uuid */
-            original_transaction_id?: string;
+            original_transaction_id?: string | null;
             /** Format: uuid */
-            parent_transaction_id?: string;
+            parent_transaction_id?: string | null;
             /** Format: uuid */
-            payment_intent_id?: string;
+            payment_intent_id?: string | null;
             /** Format: uuid */
-            payment_method_id?: string;
+            payment_method_id?: string | null;
             /**
              * Format: uuid
              * @description Payment link that started this payment, when the payment came from one.
              */
             payment_link_id?: string | null;
-            platform_fee?: number;
-            source?: components["schemas"]["TransactionSourceType"];
+            platform_fee?: number | null;
+            source?: components["schemas"]["NullablePaymentSourceType"];
             state?: components["schemas"]["RefundStateType"];
-            statement_descriptor?: string;
+            statement_descriptor?: string | null;
             /** Format: uuid */
             subscription_id?: string | null;
             /** Format: date-time */
-            succeeded_at?: string;
+            succeeded_at?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -3554,8 +3611,8 @@ export interface components {
             customer_id?: string;
             metadata?: components["schemas"]["Metadata"];
             /** Format: uuid */
-            payment_method_id?: string;
-            source?: components["schemas"]["TransactionSourceType"];
+            payment_method_id?: string | null;
+            source?: components["schemas"]["NullablePaymentSourceType"];
             /** @enum {string} */
             state?: "requires_payment_method" | "requires_confirmation" | "verifying" | "requires_review" | "succeeded" | "failed" | "cancelled" | "errored";
             /** Format: date-time */
@@ -3609,7 +3666,8 @@ export interface components {
             /** Format: date-time */
             cancelled_at?: string | null;
             currency?: string;
-            cycles?: number;
+            /** @description Null for a subscription without a fixed number of billing cycles. */
+            cycles?: number | null;
             /** Format: uuid */
             subscription_plan_id?: string;
             /** Format: uuid */
@@ -3660,6 +3718,7 @@ export interface components {
         UpdateChargeRequest: {
             charge: components["schemas"]["UpdateChargeInput"];
         };
+        /** @description Variable plans return null for amount, currency, cycles, interval, and interval_count. */
         SubscriptionPlan: {
             /** Format: uuid */
             id?: string;
@@ -3668,13 +3727,17 @@ export interface components {
             /** Format: uuid */
             product_id?: string;
             active?: boolean;
-            amount?: number;
-            currency?: string;
-            cycles?: number;
-            description?: string;
-            interval?: components["schemas"]["SubscriptionIntervalType"];
-            interval_count?: number;
-            metadata?: components["schemas"]["Metadata"];
+            amount?: number | null;
+            currency?: string | null;
+            cycles?: number | null;
+            description?: string | null;
+            /** @enum {string|null} */
+            interval?: "day" | "week" | "month" | "year" | null;
+            interval_count?: number | null;
+            /** @description Additional metadata key-value pairs. */
+            metadata?: {
+                [key: string]: string | null;
+            } | null;
             name?: string;
             plan_type?: components["schemas"]["SubscriptionPlanType"];
             trial_period_days?: number;
@@ -3705,37 +3768,37 @@ export interface components {
             id?: string;
             /** Format: uuid */
             account_id?: string;
-            adjustment_reason?: string;
-            amount?: number;
+            adjustment_reason?: components["schemas"]["PaymentAdjustmentReasonType"];
+            amount?: number | null;
             /** Format: uuid */
             billing_agreement_version_id?: string;
             currency?: string;
             /** Format: uuid */
             customer_id?: string;
             description?: string | null;
-            failure?: components["schemas"]["PaymentFailure"] | null;
-            metadata?: components["schemas"]["Metadata"];
+            failure?: components["schemas"]["PaymentFailure"];
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
             /** Format: uuid */
-            original_transaction_id?: string;
+            original_transaction_id?: string | null;
             /** Format: uuid */
-            parent_transaction_id?: string;
+            parent_transaction_id?: string | null;
             /** Format: uuid */
-            payment_intent_id?: string;
+            payment_intent_id?: string | null;
             /** Format: uuid */
-            payment_method_id?: string;
+            payment_method_id?: string | null;
             /**
              * Format: uuid
              * @description Payment link that started this payment, when the payment came from one.
              */
             payment_link_id?: string | null;
-            platform_fee?: number;
-            source?: components["schemas"]["TransactionSourceType"];
+            platform_fee?: number | null;
+            source?: components["schemas"]["NullablePaymentSourceType"];
             state?: components["schemas"]["RefundStateType"];
-            statement_descriptor?: string;
+            statement_descriptor?: string | null;
             /** Format: uuid */
             subscription_id?: string | null;
             /** Format: date-time */
-            succeeded_at?: string;
+            succeeded_at?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -3746,9 +3809,10 @@ export interface components {
             id?: string;
             /** Format: uuid */
             webhook_request_id?: string;
-            error_message?: string;
-            response_body?: Record<string, never>;
-            status_code?: number;
+            error_message?: string | null;
+            /** @description The stored JSON response from the destination, or null if unavailable. */
+            response_body?: unknown;
+            status_code?: number | null;
             success?: boolean;
             /** Format: date-time */
             created_at?: string;
@@ -3768,9 +3832,9 @@ export interface components {
             /** Format: uuid */
             id?: string;
             events?: components["schemas"]["WebhookEventType"][];
-            metadata?: components["schemas"]["Metadata"];
-            secret?: string;
-            url?: string;
+            metadata?: components["schemas"]["NullablePaymentMetadata"];
+            secret?: string | null;
+            url?: string | null;
             active?: boolean;
             /** Format: date-time */
             created_at?: string;
@@ -3808,15 +3872,16 @@ export interface components {
         WebhookRequest: {
             id?: string;
             /** Format: uuid */
-            eventable_id?: string;
-            eventable_type?: string;
+            eventable_id?: string | null;
+            eventable_type?: string | null;
             /** Format: uuid */
             organization_id?: string;
             /** Format: uuid */
             webhook_endpoint_id?: string;
             /** Format: date-time */
-            expires_at?: string;
-            request_body?: components["schemas"]["WebhookEventPayload"];
+            expires_at?: string | null;
+            /** @description The stored delivery payload, normally a WebhookEventPayload; legacy rows can omit the event envelope or store null. */
+            request_body?: unknown;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -8553,7 +8618,6 @@ type ReadonlyArray<T> = [
 ] extends [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
-export const chargeAllowed_reverse_actionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Charge"]["allowed_reverse_action"]> = ["void", "refund"];
 export const chargeStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Charge"]["state"]> = ["cancelled", "errored", "failed", "processing", "requires_capture", "requires_confirmation", "requires_review", "settlement_failed", "succeeded"];
 export const externalAccountTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExternalAccount"]["type"]> = ["external_card", "external_bank_account"];
 export const legalEntityApplicationDocumentStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LegalEntityApplicationDocumentStatus"]> = ["unreviewed", "verified", "rejected"];
@@ -8562,6 +8626,7 @@ export const legalEntityApplicationStateTypeValues: ReadonlyArray<FlattenedDeepR
 export const legalEntityEntityTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LegalEntityEntityType"]> = ["individual_sole_proprietorship", "corporation", "limited_liability_company", "partnership", "limited_partnership", "general_partnership", "tax_exempt_organization", "government_agency"];
 export const legalEntityOwnershipTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LegalEntityOwnershipType"]> = ["public", "private"];
 export const legalEntityDocumentTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LegalEntityDocumentType"]> = ["irs_cp_575"];
+export const legalEntityDocumentResponseTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LegalEntityDocumentResponseType"]> = ["annual_report", "appointment_of_treasurer", "articles_of_incorporation", "campaign_finance_report", "certificate_of_good_standing", "committee_registration", "election_filing", "irs_1023", "irs_501c", "irs_8871", "irs_8976", "irs_cp_575", "irs_w9", "meeting_minutes", "state_charity_registration", "state_registration_paperwork", "statement_of_organization", "tax_document", "vendor_contract", "voided_check"];
 export const applicationSurveyChannelValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationSurveyChannel"]> = ["website", "email", "internal", "social_media"];
 export const applicationSurveyWebsiteStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ApplicationSurveyWebsiteStatus"]> = ["Already live", "This week", "1-2 weeks", "3-4 weeks", "1-2 months", "3+ months"];
 export const annualTransactionVolumeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["AnnualTransactionVolume"]> = ["under_500", "500_to_5000", "5000_to_10000", "10000_to_50000", "50000_to_100000", "100000_to_250000", "250000_to_500000", "500000_to_1000000", "1000000_and_up"];
@@ -8569,6 +8634,7 @@ export const averageTransactionAmountValues: ReadonlyArray<FlattenedDeepRequired
 export const merchantBusinessCategoryTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MerchantBusinessCategoryType"]> = ["business_association", "charity", "church", "county", "federal", "fraternal_org", "government", "higher_education", "k12", "labor_union", "local", "ministry", "pac", "parachurch", "party", "preschool", "social_club", "social_welfare", "state", "tribal", "vendor", "veterans_org"];
 export const paymentIntentCaptureMethodTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentIntentCaptureMethodType"]> = ["automatic", "automatic_async", "manual"];
 export const paymentLinkAmountTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentLinkAmountType"]> = ["fixed", "open"];
+export const paymentLinkAmountResponseTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentLinkAmountResponseType"]> = ["fixed", "customer_entered"];
 export const paymentMethodTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentMethodType"]> = ["card", "bank_account", "googlepay", "applepay", "bitcoin"];
 export const usStateTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["UsStateType"]> = ["AK", "AL", "AR", "AZ", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "IA", "ID", "IL", "IN", "KS", "KY", "LA", "MA", "MD", "ME", "MI", "MN", "MO", "MS", "MT", "NC", "ND", "NE", "NH", "NJ", "NM", "NV", "NY", "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VA", "VT", "WA", "WI", "WV", "WY"];
 export const usOnlyBillingAddressOptionsModeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["UsOnlyBillingAddressOptions"]["mode"]> = ["us_only"];
@@ -8601,9 +8667,7 @@ export const merchantApplicationInvitationStateValues: ReadonlyArray<FlattenedDe
 export const organizationKindValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Organization"]["kind"]> = ["direct", "payfac"];
 export const originApplepayRegistrationStateTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["OriginApplepayRegistrationStateType"]> = ["pending", "skipped", "registered", "failed"];
 export const paymentIntentStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentIntent"]["state"]> = ["requires_payment_method", "requires_confirmation", "requires_capture", "processing_authorization", "processing_capture", "processing_sale", "requires_review", "succeeded", "cancelled", "errored_authorization", "errored_capture", "errored_sale"];
-export const processorTransactionPayment_transaction_typeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ProcessorTransaction"]["payment_transaction_type"]> = ["charge", "refund", "void"];
-export const processorTransactionTransaction_typeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ProcessorTransaction"]["transaction_type"]> = ["authorization", "authorization_reversal", "capture", "credit", "echeck_credit", "echeck_sale", "echeck_void", "sale", "void"];
-export const refundAllowed_reverse_actionValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Refund"]["allowed_reverse_action"]> = ["void"];
+export const recurringPaymentResponseInitialValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["RecurringPaymentResponse"]["initial"]> = ["true", "false"];
 export const setupIntentStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SetupIntent"]["state"]> = ["requires_payment_method", "requires_confirmation", "verifying", "requires_review", "succeeded", "failed", "cancelled", "errored"];
 export const subscriptionStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Subscription"]["state"]> = ["active", "pending_cancellation", "paused", "past_due", "cancelled"];
 export const componentsParametersSubscriptionStateQueryValues: ReadonlyArray<FlattenedDeepRequired<components>["parameters"]["SubscriptionStateQuery"]> = ["active", "pending_cancellation", "paused", "past_due", "cancelled"];
