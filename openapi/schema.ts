@@ -4,41 +4,6 @@
  */
 
 export interface paths {
-    "/accounts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List all accounts */
-        get: operations["ListAccounts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/accounts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Retrieve an account by ID */
-        get: operations["GetAccount"];
-        /** Update an account by ID */
-        put: operations["UpdateAccount"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/charges": {
         parameters: {
             query?: never;
@@ -767,7 +732,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a payment link by ID
+         * @description Alias for PUT. The payment link slug is not editable.
+         */
+        patch: operations["PatchPaymentLink"];
         trace?: never;
     };
     "/payment_intents/{id}": {
@@ -982,7 +951,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a product by ID
+         * @description Alias for PUT. Omitted fields are left unchanged.
+         */
+        patch: operations["PatchProduct"];
         trace?: never;
     };
     "/refunds": {
@@ -1986,26 +1959,6 @@ export interface components {
             wallet_provider?: components["schemas"]["WalletProviderType"] | (null);
             /** Format: date-time */
             card_updated_at?: string | null;
-            /** Format: date-time */
-            created_at?: string;
-            /** Format: date-time */
-            updated_at?: string;
-        };
-        UpdateAccountInput: {
-            mcc?: string;
-        };
-        UpdateAccountRequest: {
-            account: components["schemas"]["UpdateAccountInput"];
-        };
-        Account: {
-            /** Format: uuid */
-            id?: string;
-            name?: string;
-            /** Format: uuid */
-            merchant_id?: string;
-            /** Format: uuid */
-            processor_id?: string;
-            worldpay_mid?: string | null;
             /** Format: date-time */
             created_at?: string;
             /** Format: date-time */
@@ -3455,6 +3408,10 @@ export interface components {
         CreateProductInput: {
             name: string;
             description: string;
+            /**
+             * @deprecated
+             * @description Ignored on create. Products are created active.
+             */
             active?: boolean;
             metadata?: components["schemas"]["Metadata"];
         };
@@ -3464,6 +3421,10 @@ export interface components {
         UpdateProductInput: {
             name?: string;
             description?: string;
+            /**
+             * @deprecated
+             * @description Ignored on update. This operation does not change the active flag.
+             */
             active?: boolean;
             metadata?: components["schemas"]["Metadata"];
         };
@@ -3494,8 +3455,9 @@ export interface components {
         CreateRefundRequest: {
             refund: components["schemas"]["CreateRefundInput"];
         };
+        /** @description Omitted fields are left unchanged. An empty metadata object clears metadata. */
         UpdateRefundInput: {
-            description?: string;
+            description?: string | null;
             metadata?: components["schemas"]["Metadata"];
         };
         UpdateRefundRequest: {
@@ -3693,6 +3655,7 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
         };
+        /** @description The product must belong to the selected account. Fixed plans (`plan_type: fixed`) require `interval` and a positive `interval_count`; `amount` and `currency` default to 0 and USD when omitted. Variable plans ignore `amount`, `currency`, `cycles`, `interval`, and `interval_count`. */
         CreateSubscriptionPlanInput: {
             active?: boolean;
             amount?: number;
@@ -3711,8 +3674,9 @@ export interface components {
         CreateSubscriptionPlanRequest: {
             subscription_plan: components["schemas"]["CreateSubscriptionPlanInput"];
         };
+        /** @description Omitted fields are left unchanged. An empty metadata object clears metadata. */
         UpdateChargeInput: {
-            description?: string;
+            description?: string | null;
             metadata?: components["schemas"]["Metadata"];
         };
         UpdateChargeRequest: {
@@ -3756,8 +3720,9 @@ export interface components {
         CreateVoidRequest: {
             void: components["schemas"]["CreateVoidInput"];
         };
+        /** @description Omitted fields are left unchanged. An empty metadata object clears metadata. */
         UpdateVoidInput: {
-            description?: string;
+            description?: string | null;
             metadata?: components["schemas"]["Metadata"];
         };
         UpdateVoidRequest: {
@@ -3954,83 +3919,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    ListAccounts: {
-        parameters: {
-            query: {
-                /** @description The page of results to retrieve. */
-                page?: components["parameters"]["PageQuery"];
-                /** @description Number of results per page. */
-                per_page?: components["parameters"]["PerPageQuery"];
-                merchant_id: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A list of accounts */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data: components["schemas"]["Account"][];
-                        meta: components["schemas"]["Meta"];
-                    };
-                };
-            };
-        };
-    };
-    GetAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description A single account */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Account"];
-                };
-            };
-        };
-    };
-    UpdateAccount: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateAccountRequest"];
-            };
-        };
-        responses: {
-            /** @description A single account */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Account"];
-                };
-            };
-        };
-    };
     ListCharges: {
         parameters: {
             query?: {
@@ -4109,6 +3997,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Charge"];
+                };
+            };
+            /** @description Charge not found in the selected account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Charge update failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -5930,6 +5836,50 @@ export interface operations {
             };
         };
     };
+    PatchPaymentLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePaymentLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description Payment link updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentLink"];
+                };
+            };
+            /** @description Payment link not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error updating payment link */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     GetPaymentIntent: {
         parameters: {
             query?: never;
@@ -6305,7 +6255,9 @@ export interface operations {
     CreateProduct: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6315,6 +6267,15 @@ export interface operations {
             };
         };
         responses: {
+            /** @description Legacy replay when the prior request failed before a response could be saved. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": " ";
+                };
+            };
             /** @description Product created successfully */
             201: {
                 headers: {
@@ -6322,6 +6283,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description Malformed request body. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The idempotency key is in use or was reused with a different body. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Error creating product */
@@ -6360,7 +6339,60 @@ export interface operations {
                     "application/json": components["schemas"]["Product"];
                 };
             };
+            /** @description Product not found in the selected account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Error updating product */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PatchProduct: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProductRequest"];
+            };
+        };
+        responses: {
+            /** @description Product updated successfully. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Product"];
+                };
+            };
+            /** @description Product not found in the selected account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Error updating product. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -6484,6 +6516,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Refund"];
+                };
+            };
+            /** @description Refund not found in the selected account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Refund update failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -8032,6 +8082,33 @@ export interface operations {
                     "application/json": components["schemas"]["SubscriptionPlan"];
                 };
             };
+            /** @description Malformed request body. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or unauthorized account selection. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Unprocessable entity */
             422: {
                 headers: {
@@ -8363,6 +8440,24 @@ export interface operations {
                     "application/json": components["schemas"]["Void"];
                 };
             };
+            /** @description Void not found in the selected account. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Void update failed validation. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     ListWebhookAttempts: {
@@ -8618,6 +8713,7 @@ type ReadonlyArray<T> = [
 ] extends [
     unknown[]
 ] ? Readonly<Exclude<T, undefined>> : Readonly<Exclude<T, undefined>[]>;
+export const pathsProductsPostResponses200ContentTextPlainValues: ReadonlyArray<FlattenedDeepRequired<paths>["/products"]["post"]["responses"]["200"]["content"]["text/plain"]> = [" "];
 export const chargeStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["Charge"]["state"]> = ["cancelled", "errored", "failed", "processing", "requires_capture", "requires_confirmation", "requires_review", "settlement_failed", "succeeded"];
 export const externalAccountTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["ExternalAccount"]["type"]> = ["external_card", "external_bank_account"];
 export const legalEntityApplicationDocumentStatusValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["LegalEntityApplicationDocumentStatus"]> = ["unreviewed", "verified", "rejected"];
