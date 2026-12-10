@@ -51,12 +51,12 @@ export interface paths {
         put?: never;
         /**
          * Create or reuse a customer
-         * @description Creates a registered customer, or returns the existing customer when
-         *     `email` or `phone` already belongs to one in the organization.
-         *     When `email` is sent, reuse is by email only; a phone match is not used
-         *     as a fallback, so a mistyped email cannot attach to another customer.
-         *     Reuse does not update the existing record; use PUT to change it.
-         *     Returns 200 for reuse and 201 for create.
+         * @description Creates a registered customer in the authenticated organization. A new
+         *     customer requires a name and at least one of email or phone.
+         *     If an email is supplied, reuse is by email only; otherwise reuse is by
+         *     phone. A phone already assigned to a different registered customer
+         *     conflicts with a supplied email. Reuse returns the existing record
+         *     unchanged; use PUT to update it.
          */
         post: operations["CreateCustomer"];
         delete?: never;
@@ -74,7 +74,10 @@ export interface paths {
         };
         /** Retrieve a customer by ID */
         get: operations["GetCustomer"];
-        /** Update a customer by ID */
+        /**
+         * Update a customer by ID
+         * @description Updates the supplied fields and promotes a guest customer to registered. Omitted fields are left unchanged.
+         */
         put: operations["UpdateCustomer"];
         post?: never;
         delete?: never;
@@ -258,7 +261,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a legal entity application */
+        /**
+         * Create a legal entity application
+         * @description Creates a pending draft. To create a root draft, send `legal_entity_application.root` as `true`; otherwise the organization must already have a root legal entity.
+         */
         post: operations["CreateLegalEntityApplication"];
         delete?: never;
         options?: never;
@@ -334,7 +340,7 @@ export interface paths {
         put?: never;
         /**
          * Mint an embed token for a legal entity application
-         * @description Mints an embed token scoped to this application. Create the application with the API key first. The iframe then uses only this token on the embed routes to read and update the application, add principals, merchant applications, and documents. No request body. Embed tokens are short-lived, so call this again for each iframe request, including when an application that needs information is resumed.
+         * @description Mints an embed token scoped to this application. Create the application with the API key first. The iframe then uses only this token on the embed routes to read and update the application, add principals, merchant applications, and documents. No request body. This token expires after 10 seconds, so call this again for each iframe request, including when an application that needs information is resumed.
          */
         post: operations["CreateLegalEntityApplicationEmbedToken"];
         delete?: never;
@@ -417,7 +423,11 @@ export interface paths {
         delete: operations["DeleteLegalEntityApplicationPrincipal"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a legal entity application principal
+         * @description Compatibility alias for PUT on this path.
+         */
+        patch: operations["PatchLegalEntityApplicationPrincipal"];
         trace?: never;
     };
     "/legal_entity_application_principals/{id}/submit": {
@@ -507,7 +517,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a pending merchant application
+         * @description Compatibility alias for PUT on this path.
+         */
+        patch: operations["PatchMerchantApplication"];
         trace?: never;
     };
     "/merchants": {
@@ -541,7 +555,10 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /** Update a merchant by ID */
+        /**
+         * Update a merchant by ID
+         * @description Updates the supplied fields. Omitted fields are left unchanged.
+         */
         patch: operations["UpdateMerchant"];
         trace?: never;
     };
@@ -1168,7 +1185,11 @@ export interface paths {
         delete: operations["DeleteEmbedLegalEntityApplicationPrincipal"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a principal for the embedded application (PATCH alias)
+         * @description Same partial-update behavior and token checks as PUT.
+         */
+        patch: operations["PatchEmbedLegalEntityApplicationPrincipal"];
         trace?: never;
     };
     "/embed/legal_entity_application_principals/{id}/email_verification": {
@@ -1407,7 +1428,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a merchant application for the embedded application (PATCH alias)
+         * @description Same partial-update behavior and token checks as PUT.
+         */
+        patch: operations["PatchEmbedMerchantApplication"];
         trace?: never;
     };
     "/embed/file_uploads": {
@@ -1552,7 +1577,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update a subscription by ID
+         * @description Compatibility alias for the PUT operation.
+         */
+        patch: operations["PatchSubscription"];
         trace?: never;
     };
     "/subscriptions/{id}/skip": {
@@ -1672,7 +1701,10 @@ export interface paths {
         /** Update a webhook endpoint by ID */
         put: operations["UpdateWebhookEndpoint"];
         post?: never;
-        /** Delete a webhook endpoint by ID */
+        /**
+         * Delete a webhook endpoint by ID
+         * @description An endpoint with existing webhook requests cannot be deleted.
+         */
         delete: operations["DeleteWebhookEndpoint"];
         options?: never;
         head?: never;
@@ -1835,7 +1867,8 @@ export interface components {
         RenderToken: {
             /** @description JWT string used for render template initialization. When decoded, the JWT payload matches the RenderTokenJwt schema. */
             token?: string;
-            ttl?: number;
+            /** @description Null for render tokens, which do not have a fixed lifetime. */
+            ttl?: number | null;
         };
         BankAccountProfileInput: {
             /** @description Account holder name. Letters, spaces, hyphens, apostrophes, and periods only. */
@@ -1894,14 +1927,15 @@ export interface components {
             /** Format: date-time */
             updated_at?: string;
         };
+        /** @description Country is required when the address has a street, city, or state. */
         MailingAddressInput: {
-            address_line1?: string;
+            address_line1?: string | null;
             address_line2?: string | null;
-            city?: string;
-            country?: string;
-            name?: string;
-            postal_code?: string;
-            state?: string;
+            city?: string | null;
+            country?: string | null;
+            name?: string | null;
+            postal_code?: string | null;
+            state?: string | null;
         };
         MailingAddress: {
             address_line1?: string | null;
@@ -2009,11 +2043,16 @@ export interface components {
             updated_at?: string;
         };
         CreateCustomerInput: {
-            /** Format: uuid */
+            /**
+             * Format: uuid
+             * @deprecated
+             * @description Ignored. Customers belong to the authenticated organization.
+             */
             account_id?: string;
+            /** @description Required when creating a customer; not needed to reuse an existing customer. */
             name?: string;
-            email?: string;
-            phone?: string;
+            email?: string | null;
+            phone?: string | null;
             mailing_address_attributes?: components["schemas"]["MailingAddressInput"];
             metadata?: components["schemas"]["Metadata"];
         };
@@ -2021,9 +2060,9 @@ export interface components {
             customer: components["schemas"]["CreateCustomerInput"];
         };
         UpdateCustomerInput: {
-            email?: string;
+            email?: string | null;
             name?: string;
-            phone?: string;
+            phone?: string | null;
             mailing_address_attributes?: components["schemas"]["MailingAddressInput"];
             metadata?: components["schemas"]["Metadata"];
         };
@@ -2727,6 +2766,8 @@ export interface components {
         /** @enum {string} */
         WebhookEventType: "charge.cancelled" | "charge.created" | "charge.errored" | "charge.failed" | "charge.processing" | "charge.requires_capture" | "charge.requires_confirmation" | "charge.requires_review" | "charge.settlement_failed" | "charge.succeeded" | "customer.created" | "customer.updated" | "external_bank_account.created" | "external_bank_account_intent.cancelled" | "external_bank_account_intent.created" | "external_bank_account_intent.failed" | "external_bank_account_intent.requires_verification" | "external_bank_account_intent.succeeded" | "legal_entity.active" | "legal_entity.created" | "legal_entity.updated" | "legal_entity_principal.created" | "legal_entity_principal.updated" | "legal_entity_application.approved" | "legal_entity_application.denied" | "legal_entity_application.information_requested" | "legal_entity_application.needs_information" | "legal_entity_application.pending" | "legal_entity_application.provisionally_approved" | "legal_entity_application.requirements_updated" | "legal_entity_application.submitted" | "legal_entity_application_principal.approved" | "legal_entity_application_principal.denied" | "legal_entity_application_principal.needs_information" | "legal_entity_application_principal.pending" | "legal_entity_application_principal.submitted" | "merchant.created" | "merchant.updated" | "payment_intent.cancelled" | "payment_intent.created" | "payment_intent.errored_authorization" | "payment_intent.errored_capture" | "payment_intent.errored_sale" | "payment_intent.processing_authorization" | "payment_intent.processing_capture" | "payment_intent.processing_sale" | "payment_intent.requires_capture" | "payment_intent.requires_confirmation" | "payment_intent.requires_payment_method" | "payment_intent.requires_review" | "payment_intent.succeeded" | "payment_method.updated" | "payout.failed" | "payout.notification_of_change" | "payout.pending" | "payout.processing" | "payout.returned" | "payout.same_day_missed" | "payout.succeeded" | "processor_transaction.completed" | "refund.cancelled" | "refund.created" | "refund.failed" | "refund.pending" | "refund.processing" | "refund.requires_review" | "refund.succeeded" | "setup_intent.cancelled" | "setup_intent.created" | "setup_intent.errored" | "setup_intent.failed" | "setup_intent.requires_confirmation" | "setup_intent.requires_payment_method" | "setup_intent.requires_review" | "setup_intent.succeeded" | "setup_intent.verifying" | "void.created" | "void.failed" | "void.pending" | "void.processing" | "void.requires_review" | "void.succeeded";
         CreateLegalEntityApplicationInput: {
+            /** @description Set to true to apply for the organization's first root legal entity. When omitted or false, the draft is for a submerchant and the organization must already have a root legal entity. */
+            root?: boolean;
             legal_name?: string;
             entity_type?: components["schemas"]["LegalEntityEntityType"];
             ownership_type?: components["schemas"]["LegalEntityOwnershipType"];
@@ -3220,24 +3261,25 @@ export interface components {
             active?: boolean;
             business_category?: components["schemas"]["MerchantBusinessCategoryType"];
             dba_name?: string;
+            /** @description Replaces the allowed payment methods. An empty array clears the list. MOTO and bank account verification cannot be enabled on this route. */
             allowed_payment_methods?: components["schemas"]["AllowedPaymentMethodInput"][];
         };
         UpdateMerchantRequest: {
             merchant: components["schemas"]["UpdateMerchantInput"];
         };
         UpdateLegalEntityApplicationInput: {
-            legal_name?: string;
-            entity_type?: components["schemas"]["LegalEntityEntityType"];
-            ownership_type?: components["schemas"]["LegalEntityOwnershipType"];
-            tax_id?: string;
-            contact_email?: string;
-            contact_phone?: string;
-            business_address_line1?: string;
-            business_address_line2?: string;
-            business_city?: string;
-            business_state?: string;
-            business_postal_code?: string;
-            business_country?: string;
+            legal_name?: string | null;
+            entity_type?: components["schemas"]["LegalEntityEntityType"] | (null);
+            ownership_type?: components["schemas"]["LegalEntityOwnershipType"] | (null);
+            tax_id?: string | null;
+            contact_email?: string | null;
+            contact_phone?: string | null;
+            business_address_line1?: string | null;
+            business_address_line2?: string | null;
+            business_city?: string | null;
+            business_state?: string | null;
+            business_postal_code?: string | null;
+            business_country?: string | null;
         };
         UpdateLegalEntityApplicationRequest: {
             legal_entity_application: components["schemas"]["UpdateLegalEntityApplicationInput"];
@@ -4088,6 +4130,33 @@ export interface operations {
                     "application/json": components["schemas"]["Customer"];
                 };
             };
+            /** @description The request body could not be parsed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Organization selection is missing or unauthorized. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /**
              * @description Email and phone match different customers, or the email is new and
              *     the phone already belongs to another customer.
@@ -4100,7 +4169,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description Unprocessable entity */
+            /** @description The customer wrapper is missing or the customer data is invalid. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4155,6 +4224,51 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Customer"];
+                };
+            };
+            /** @description The request body could not be parsed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Organization selection is missing or unauthorized. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Customer not found in the authenticated organization. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The customer wrapper is missing or the update is invalid. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -4430,6 +4544,15 @@ export interface operations {
                     "application/json": components["schemas"]["FileDownload"];
                 };
             };
+            /** @description File upload not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Unprocessable entity */
             422: {
                 headers: {
@@ -4581,7 +4704,7 @@ export interface operations {
                     "application/json": components["schemas"]["LegalEntityApplication"];
                 };
             };
-            /** @description Unprocessable entity */
+            /** @description The draft is invalid, or the organization's root legal entity does not allow this kind of draft */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -4636,6 +4759,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LegalEntityApplication"];
+                };
+            };
+            /** @description Legal entity application not found in the authenticated organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Unprocessable entity */
@@ -4729,6 +4861,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmbedToken"];
+                };
+            };
+            /** @description Malformed request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Legal entity application not found */
@@ -4826,6 +4967,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationSurvey"];
+                };
+            };
+            /** @description Application survey not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Unprocessable entity */
@@ -4974,6 +5124,41 @@ export interface operations {
             };
         };
     };
+    PatchLegalEntityApplicationPrincipal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLegalEntityApplicationPrincipalRequest"];
+            };
+        };
+        responses: {
+            /** @description Legal entity application principal updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntityApplicationPrincipal"];
+                };
+            };
+            /** @description Unprocessable entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     SubmitLegalEntityApplicationPrincipal: {
         parameters: {
             query?: never;
@@ -5091,7 +5276,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description legal_entity_id is missing */
             422: {
@@ -5203,6 +5390,41 @@ export interface operations {
             };
         };
     };
+    PatchMerchantApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMerchantApplicationRequest"];
+            };
+        };
+        responses: {
+            /** @description Merchant application updated */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantApplication"];
+                };
+            };
+            /** @description Unprocessable entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     ListMerchants: {
         parameters: {
             query?: {
@@ -5262,7 +5484,6 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description The ID of the merchant to update */
                 id: string;
             };
             cookie?: never;
@@ -5282,7 +5503,43 @@ export interface operations {
                     "application/json": components["schemas"]["Merchant"];
                 };
             };
-            /** @description Unprocessable entity */
+            /** @description The request body could not be parsed. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Missing or invalid authentication. */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Organization selection is missing or unauthorized. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Merchant not found in the authenticated organization. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The merchant wrapper is missing or the update is invalid. */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5679,7 +5936,7 @@ export interface operations {
         };
         responses: {
             /** @description Successful creation of payment intent */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6551,12 +6808,30 @@ export interface operations {
         requestBody?: never;
         responses: {
             /** @description Refund cancelled successfully */
-            202: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["Refund"];
+                };
+            };
+            /** @description Refund not found in the selected account */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The refund was not pending or the request could not be completed */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -6708,6 +6983,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RenderToken"];
+                };
+            };
+            /** @description Render template does not exist in the current organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Unprocessable entity */
@@ -6900,7 +7184,9 @@ export interface operations {
     CreateEmbedLegalEntityApplicationPrincipal: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -6921,6 +7207,24 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The application in the embed token was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Idempotency key already used with a different payload or application */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7021,6 +7325,15 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Principal not found on this application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Unprocessable entity */
             422: {
                 headers: {
@@ -7069,6 +7382,68 @@ export interface operations {
                 };
             };
             /** @description Application is no longer pending or needs information */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PatchEmbedLegalEntityApplicationPrincipal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLegalEntityApplicationPrincipalRequest"];
+            };
+        };
+        responses: {
+            /** @description Legal entity application principal updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LegalEntityApplicationPrincipal"];
+                };
+            };
+            /** @description The principal token's invitation has been revoked */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Principal not found on this application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable entity */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -7588,7 +7963,9 @@ export interface operations {
     CreateEmbedLegalEntityApplicationDocument: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7622,6 +7999,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The idempotency key is in use or the request conflicts with its original use. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description Error creating legal entity application document */
             422: {
@@ -7683,6 +8069,15 @@ export interface operations {
                     "application/json": components["schemas"]["ApplicationSurvey"];
                 };
             };
+            /** @description Application survey not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Unprocessable entity */
             422: {
                 headers: {
@@ -7697,7 +8092,9 @@ export interface operations {
     CreateEmbedApplicationSurvey: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7714,6 +8111,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApplicationSurvey"];
+                };
+            };
+            /** @description The idempotency key is in use or the request conflicts with its original use. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Error creating application survey */
@@ -7767,7 +8173,9 @@ export interface operations {
     CreateEmbedMerchantApplication: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7788,6 +8196,24 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The application in the embed token was not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Idempotency key already used with a different payload or application */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7870,6 +8296,68 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description Merchant application not found on the embedded application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PatchEmbedMerchantApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMerchantApplicationRequest"];
+            };
+        };
+        responses: {
+            /** @description Merchant application updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MerchantApplication"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Merchant application not found on the embedded application */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Unprocessable entity */
             422: {
                 headers: {
@@ -7884,7 +8372,9 @@ export interface operations {
     CreateEmbedFileUpload: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
             path?: never;
             cookie?: never;
         };
@@ -7905,6 +8395,15 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The idempotency key is in use or the request conflicts with its original use. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7952,12 +8451,23 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
+            /** @description The upload was not found or is outside the token scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     CompleteEmbedFileUpload: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "X-Idempotency-Key"?: components["parameters"]["XIdempotencyHeader"];
+            };
             path: {
                 id: string;
             };
@@ -7976,6 +8486,24 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The upload was not found or is outside the token scope. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The idempotency key is in use or the request conflicts with its original use. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -8011,12 +8539,21 @@ export interface operations {
         };
         responses: {
             /** @description Successful creation of setup intent */
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["EmbedToken"];
+                };
+            };
+            /** @description The customer does not exist in the authenticated organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
             /** @description Unprocessable entity, including a missing X-Render-Token header. */
@@ -8231,6 +8768,42 @@ export interface operations {
         };
     };
     UpdateSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description The ID of the subscription to update */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Subscription updated successfully */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Subscription"];
+                };
+            };
+            /** @description Unprocessable entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    PatchSubscription: {
         parameters: {
             query?: never;
             header?: never;
@@ -8597,6 +9170,24 @@ export interface operations {
                     "application/json": components["schemas"]["WebhookEndpoint"];
                 };
             };
+            /** @description Webhook endpoint not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Unprocessable entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
         };
     };
     DeleteWebhookEndpoint: {
@@ -8616,6 +9207,24 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Webhook endpoint not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The endpoint has existing webhook requests */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
         };
     };
@@ -8669,6 +9278,15 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Webhook request not found in the selected organization */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description Unprocessable entity */
             422: {
