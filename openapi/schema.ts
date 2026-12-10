@@ -494,7 +494,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create a merchant application */
+        /**
+         * Create a merchant application
+         * @description Use `legal_entity_application_id` to add a merchant application to onboarding.
+         *     Use `legal_entity_id` to create an additional merchant under that entity's
+         *     approved application. This also creates pending Worldpay and TRX accounts
+         *     and emits `merchant.created`. Additional merchants require a DBA name,
+         *     business category and description, annual transaction volume, and business address.
+         */
         post: operations["CreateMerchantApplication"];
         delete?: never;
         options?: never;
@@ -1131,8 +1138,12 @@ export interface paths {
         /** Retrieve the legal entity application for an embed token */
         get: operations["GetEmbedLegalEntityApplication"];
         /**
-         * Update a pending or needs-information legal entity application
-         * @description Saves the application. When its requirements and principals are ready and at least one principal has verified their email, phone, and identity, the application moves to submitted. Otherwise it stays where it is.
+         * Update an editable legal entity application
+         * @description Saves edits to a pending, needs-information, or provisionally approved application.
+         *     When the application is eligible for submission, it moves to submitted once all
+         *     requirements are met, the merchant applications have active linked bank accounts,
+         *     and at least one principal has verified their email, phone, and identity.
+         *     Otherwise it stays in its current state.
          */
         put: operations["UpdateEmbedLegalEntityApplication"];
         post?: never;
@@ -1951,7 +1962,7 @@ export interface components {
             updated_at?: string;
         };
         CardProfileInput: {
-            /** @description Cardholder name as stored on the card. 2-26 characters when present. Letters, numbers, spaces, periods, commas, apostrophes, hyphens, slashes, and ampersands. */
+            /** @description Cardholder name as stored on the card. 2-50 characters when present. Letters, numbers, spaces, periods, commas, apostrophes, hyphens, slashes, and ampersands. */
             card_holder_name?: string | null;
             cvc?: string;
             encrypted_card_number?: string;
@@ -1973,7 +1984,7 @@ export interface components {
             avs_check?: string | null;
             avs_check_message?: string | null;
             brand?: string | null;
-            /** @description Cardholder name as stored on the card. 2-26 characters when present. Letters, numbers, spaces, periods, commas, apostrophes, hyphens, slashes, and ampersands. */
+            /** @description Cardholder name as stored on the card. 2-50 characters when present. Letters, numbers, spaces, periods, commas, apostrophes, hyphens, slashes, and ampersands. */
             card_holder_name?: string | null;
             cvc_check?: string | null;
             cvc_check_message?: string | null;
@@ -2904,6 +2915,16 @@ export interface components {
         };
         CreateMerchantApplicationRequest: {
             merchant_application: components["schemas"]["CreateMerchantApplicationInput"];
+        };
+        CreatePublicMerchantApplicationInput: components["schemas"]["CreateMerchantApplicationInput"] & ({
+            /**
+             * Format: uuid
+             * @description Existing legal entity in the authenticated organization with an approved application. Takes precedence over legal_entity_application_id.
+             */
+            legal_entity_id?: string;
+        } | unknown | unknown);
+        CreatePublicMerchantApplicationRequest: {
+            merchant_application: components["schemas"]["CreatePublicMerchantApplicationInput"];
         };
         MerchantApplicationInvitation: {
             /** Format: uuid */
@@ -5184,7 +5205,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description Principal application is incomplete or cannot be submitted */
             422: {
@@ -5300,7 +5323,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["CreateMerchantApplicationRequest"];
+                "application/json": components["schemas"]["CreatePublicMerchantApplicationRequest"];
             };
         };
         responses: {
@@ -5313,7 +5336,7 @@ export interface operations {
                     "application/json": components["schemas"]["MerchantApplication"];
                 };
             };
-            /** @description Legal entity application not found */
+            /** @description Legal entity or legal entity application not found, or the legal entity has no approved application */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -5567,7 +5590,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Pending principal application created and invitation emailed */
+            /** @description Pending principal application created and invitation accepted for email delivery */
             201: {
                 headers: {
                     [name: string]: unknown;
@@ -5581,14 +5604,18 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description The idempotency key is in use or was used with a different body */
             409: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
             };
             /** @description The legal entity has no approved application, or the request is invalid */
             422: {
@@ -7124,8 +7151,26 @@ export interface operations {
                     "application/json": components["schemas"]["LegalEntityApplication"];
                 };
             };
+            /** @description The embed token is missing or invalid */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The application is no longer available for the token */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7825,7 +7870,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Invitation sent; `invitation_sent_at` and `invitation_expires_at` are set */
+            /** @description Invitation accepted for email delivery; `invitation_sent_at` and `invitation_expires_at` are set */
             202: {
                 headers: {
                     [name: string]: unknown;
