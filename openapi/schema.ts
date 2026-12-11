@@ -173,7 +173,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Retrieve a file upload by ID */
+        /**
+         * Retrieve a file upload by ID
+         * @description Returns download information only when the file upload is `available`.
+         */
         get: operations["GetFileUpload"];
         put?: never;
         post?: never;
@@ -823,7 +826,7 @@ export interface paths {
         };
         /**
          * List all payment methods
-         * @description Filter by exactly one of customer_id or payment_intent_id.
+         * @description Provide exactly one of `customer_id` or `payment_intent_id` to list the payment methods associated with that customer or payment intent.
          */
         get: operations["ListPaymentMethods"];
         put?: never;
@@ -1473,7 +1476,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Retrieve an onboarding file upload */
+        /**
+         * Retrieve an onboarding file upload
+         * @description Returns download information only when the file upload is `available`.
+         */
         get: operations["GetEmbedFileUpload"];
         put?: never;
         post?: never;
@@ -1639,7 +1645,10 @@ export interface paths {
         /** List all voids */
         get: operations["ListVoids"];
         put?: never;
-        /** Create a void */
+        /**
+         * Create a void
+         * @description Void processing is asynchronous. Once an uncaptured authorization is successfully reversed, its charge is cancelled. If that charge is still the current charge on a payment intent awaiting capture, the intent returns to `requires_payment_method` and no longer has a current charge or payment method.
+         */
         post: operations["CreateVoid"];
         delete?: never;
         options?: never;
@@ -2770,6 +2779,8 @@ export interface components {
         TransactionSourceType: "api" | "dashboard" | "iframe" | "system" | "subscription" | "admin" | "payment_link";
         /** @description Null when a persisted source code is not recognized. */
         NullablePaymentSourceType: components["schemas"]["TransactionSourceType"] | (null);
+        /** @enum {string} */
+        PaymentAdjustmentReasonInputType: "duplicate" | "fraud" | "requested_by_customer" | "other";
         /** @enum {string|null} */
         PaymentAdjustmentReasonType: "duplicate" | "fraud" | "requested_by_customer" | "other" | null;
         /** @enum {string} */
@@ -3509,7 +3520,7 @@ export interface components {
         };
         CreateRefundInput: {
             amount?: number;
-            adjustment_reason?: string;
+            adjustment_reason: components["schemas"]["PaymentAdjustmentReasonInputType"];
             /** Format: uuid */
             parent_transaction_id: string;
             description?: string;
@@ -3774,7 +3785,7 @@ export interface components {
             updated_at?: string;
         };
         CreateVoidInput: {
-            adjustment_reason?: string;
+            adjustment_reason: components["schemas"]["PaymentAdjustmentReasonInputType"];
             /** Format: uuid */
             parent_transaction_id: string;
             description?: string;
@@ -3935,10 +3946,12 @@ export interface components {
         ParentTransactionIdQuery: string;
         /** @description The ID of the payment intent to filter by */
         PaymentIntentIdQuery: string;
-        /** @description The ID of the customer to filter by. Mutually exclusive with payment_intent_id. */
+        /** @description The ID of the customer to filter by. Required if `payment_intent_id` is omitted; do not send both. */
         PaymentMethodCustomerIdQuery: string;
         /** @description The ID of the payment method to filter by */
         PaymentMethodIdQuery: string;
+        /** @description The ID of the payment intent to filter by. Required if `customer_id` is omitted; do not send both. */
+        PaymentMethodPaymentIntentIdQuery: string;
         /** @description The ID of the payment transaction to filter by */
         PaymentTransactionIdQuery: string;
         /** @description The payout direction to filter by */
@@ -4534,13 +4547,22 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description File upload retrieved successfully */
+            /** @description Download information for an available file upload */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["FileDownload"];
+                };
+            };
+            /** @description The upload was not found or is not downloadable (for example, `pending` or `rejected`). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -6258,10 +6280,10 @@ export interface operations {
                 page?: components["parameters"]["PageQuery"];
                 /** @description Number of results per page. */
                 per_page?: components["parameters"]["PerPageQuery"];
-                /** @description The ID of the customer to filter by. Mutually exclusive with payment_intent_id. */
+                /** @description The ID of the customer to filter by. Required if `payment_intent_id` is omitted; do not send both. */
                 customer_id?: components["parameters"]["PaymentMethodCustomerIdQuery"];
-                /** @description The ID of the payment intent to filter by */
-                payment_intent_id?: components["parameters"]["PaymentIntentIdQuery"];
+                /** @description The ID of the payment intent to filter by. Required if `customer_id` is omitted; do not send both. */
+                payment_intent_id?: components["parameters"]["PaymentMethodPaymentIntentIdQuery"];
             };
             header?: never;
             path?: never;
@@ -6279,6 +6301,15 @@ export interface operations {
                         data: components["schemas"]["PaymentMethod"][];
                         meta: components["schemas"]["Meta"];
                     };
+                };
+            };
+            /** @description Both filters or neither filter were provided, or the supplied ID does not match an accessible customer or payment intent. */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
                 };
             };
         };
@@ -8478,7 +8509,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description File upload retrieved successfully */
+            /** @description Download information for an available file upload */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8496,7 +8527,7 @@ export interface operations {
                     "application/json": components["schemas"]["Error"];
                 };
             };
-            /** @description The upload was not found or is outside the token scope. */
+            /** @description The upload was not found, is outside the token scope, or is not downloadable (for example, `pending` or `rejected`). */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -9420,6 +9451,7 @@ export const subscriptionIntervalTypeValues: ReadonlyArray<FlattenedDeepRequired
 export const subscriptionPlanTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["SubscriptionPlanType"]> = ["fixed", "variable"];
 export const paymentFailureTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentFailureType"]> = ["payment_method_error", "processing_error"];
 export const transactionSourceTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["TransactionSourceType"]> = ["api", "dashboard", "iframe", "system", "subscription", "admin", "payment_link"];
+export const paymentAdjustmentReasonInputTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["PaymentAdjustmentReasonInputType"]> = ["duplicate", "fraud", "requested_by_customer", "other"];
 export const walletProviderTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WalletProviderType"]> = ["googlepay", "applepay"];
 export const webhookEventTypeValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["WebhookEventType"]> = ["charge.cancelled", "charge.created", "charge.errored", "charge.failed", "charge.processing", "charge.requires_capture", "charge.requires_confirmation", "charge.requires_review", "charge.settlement_failed", "charge.succeeded", "customer.created", "customer.updated", "external_bank_account.created", "external_bank_account_intent.cancelled", "external_bank_account_intent.created", "external_bank_account_intent.failed", "external_bank_account_intent.requires_verification", "external_bank_account_intent.succeeded", "legal_entity.active", "legal_entity.created", "legal_entity.updated", "legal_entity_principal.created", "legal_entity_principal.updated", "legal_entity_application.approved", "legal_entity_application.denied", "legal_entity_application.information_requested", "legal_entity_application.needs_information", "legal_entity_application.pending", "legal_entity_application.provisionally_approved", "legal_entity_application.requirements_updated", "legal_entity_application.submitted", "legal_entity_application_principal.approved", "legal_entity_application_principal.denied", "legal_entity_application_principal.needs_information", "legal_entity_application_principal.pending", "legal_entity_application_principal.submitted", "merchant.created", "merchant.updated", "payment_intent.cancelled", "payment_intent.created", "payment_intent.errored_authorization", "payment_intent.errored_capture", "payment_intent.errored_sale", "payment_intent.processing_authorization", "payment_intent.processing_capture", "payment_intent.processing_sale", "payment_intent.requires_capture", "payment_intent.requires_confirmation", "payment_intent.requires_payment_method", "payment_intent.requires_review", "payment_intent.succeeded", "payment_method.updated", "payout.failed", "payout.notification_of_change", "payout.pending", "payout.processing", "payout.returned", "payout.same_day_missed", "payout.succeeded", "processor_transaction.completed", "refund.cancelled", "refund.created", "refund.failed", "refund.pending", "refund.processing", "refund.requires_review", "refund.succeeded", "setup_intent.cancelled", "setup_intent.created", "setup_intent.errored", "setup_intent.failed", "setup_intent.requires_confirmation", "setup_intent.requires_payment_method", "setup_intent.requires_review", "setup_intent.succeeded", "setup_intent.verifying", "void.created", "void.failed", "void.pending", "void.processing", "void.requires_review", "void.succeeded"];
 export const merchantApplicationInvitationStateValues: ReadonlyArray<FlattenedDeepRequired<components>["schemas"]["MerchantApplicationInvitation"]["state"]> = ["pending", "expired", "revoked", "submitted", "approved"];
